@@ -67,6 +67,15 @@ def records(path):
     return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
 
 
+def test_offline_home_shows_instructor_setup(tmp_path):
+    with TestClient(create_app(settings(tmp_path, "", mode="offline"))) as app:
+        page = app.get("/")
+        assert page.status_code == 200
+        assert "Instructor API URL" in page.text
+        assert "<button disabled>Start replay</button>" in page.text
+        assert app.post("/setup", json={"url": "https://example.com", "key": "unused"}).status_code == 404
+
+
 def test_web_setup_starts_replay_and_persists_url(tmp_path, monkeypatch):
     bars, _ = read_bars(DATASET)
     mock = MockMarket(bars, TOKEN, ROLL, SESSION, interval=0.08)

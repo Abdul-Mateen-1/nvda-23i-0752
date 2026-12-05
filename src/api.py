@@ -35,7 +35,7 @@ SETUP_PAGE = """<!doctype html>
 <title>NVDA replay setup</title>
 <dialog open>
   <h1>NVDA replay setup</h1>
-  <form>
+  <form method="post" action="/setup">
     <p><label>Instructor API URL <input name="url" type="url" required maxlength="2048"></label></p>
     <p><label>Setup key <input name="key" type="password" required maxlength="256" autocomplete="off"></label></p>
     <button>Start replay</button>
@@ -164,11 +164,15 @@ def create_app(settings=None, *, drift_observer=None):
 
     @app.get("/", response_class=HTMLResponse)
     async def setup_page(request: Request):
-        if request.app.state.setup is None:
-            return HTMLResponse('<a href="/agent/status">Agent status</a>')
         if request.app.state.agent.settings.mode == "replay":
             return HTMLResponse("Replay is configured.")
-        return HTMLResponse(SETUP_PAGE, headers={"Cache-Control": "no-store"})
+        page = SETUP_PAGE
+        if request.app.state.setup is None:
+            page = page.replace("<button>", "<button disabled>").replace(
+                '<p role="status"></p>',
+                '<p role="status">Waiting for the service owner to configure replay access.</p>',
+            )
+        return HTMLResponse(page, headers={"Cache-Control": "no-store"})
 
     @app.post("/setup", status_code=204)
     async def configure_replay(payload: ReplaySetup, request: Request):
