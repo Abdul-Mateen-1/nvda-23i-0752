@@ -7,6 +7,12 @@ NVDA next-session direction research service under development. See [PLAN.md](PL
 - hammad.majeed@nu.edu.pk
 - abdullahbin.zahid@isb.nu.edu.pk
 
+## Render preview
+
+[Deploy the free Docker web service on Render](https://render.com/deploy?repo=https://github.com/Abdul-Mateen-1/nvda-23i-0752).
+The blueprint starts the API in offline mode. Use the Compose deployment
+with persistent storage for unattended replay and monitoring.
+
 ## Local Docker Compose stack
 
 Run these commands from the repository root with Docker running.

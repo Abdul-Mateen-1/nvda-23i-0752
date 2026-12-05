@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: nvda-23i-0752
+    runtime: docker
+    plan: free
+    autoDeployTrigger: "off"
+    healthCheckPath: /ready
+    envVars:
+      - key: PORT
+        value: "8000"
+      - key: DATA_MODE
+        value: offline
