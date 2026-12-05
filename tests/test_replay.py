@@ -73,31 +73,30 @@ def test_offline_home_shows_instructor_setup(tmp_path):
         assert page.status_code == 200
         assert "Instructor API URL" in page.text
         assert "<button disabled>Start replay</button>" in page.text
-        assert app.post("/setup", json={"url": "https://example.com", "key": "unused"}).status_code == 404
+        assert app.post("/setup", json={"url": "https://example.com"}).status_code == 404
 
 
 def test_web_setup_starts_replay_and_persists_url(tmp_path, monkeypatch):
     bars, _ = read_bars(DATASET)
     mock = MockMarket(bars, TOKEN, ROLL, SESSION, interval=0.08)
-    key = "mock-setup-key-for-tests-only"
     with serve(mock.app) as url:
         for name, value in {
             "DATA_MODE": "replay", "MARKET_API_URL": "", "ROLL_NO": ROLL,
             "MARKET_API_TOKEN": TOKEN, "SESSION_ID": SESSION, "POLL_SECONDS": "0.08",
             "EVIDENCE_PATH": str(tmp_path), "DATASET_PATH": str(DATASET),
-            "MODEL_MANIFEST_PATH": str(MANIFEST), "REPLAY_SETUP_KEY": key,
+            "MODEL_MANIFEST_PATH": str(MANIFEST),
             "REPLAY_SETUP_ORIGIN": url,
         }.items():
             monkeypatch.setenv(name, value)
         with TestClient(create_app()) as app:
             assert "Instructor API URL" in app.get("/").text
-            assert app.post("/setup", json={"url": url, "key": "wrong"}).status_code == 403
-            assert app.post("/setup", json={"url": "https://other.example", "key": key}).status_code == 400
-            assert app.post("/setup", json={"url": url, "key": key}).status_code == 204
+            assert "Setup key" not in app.get("/").text
+            assert app.post("/setup", json={"url": "https://other.example"}).status_code == 400
+            assert app.post("/setup", json={"url": url}).status_code == 204
             wait_for(lambda: app.get("/agent/status").json()["state"] == "WAITING")
             mock.release("web-setup", len(bars) - 4)
             wait_for(lambda: "web-setup" in mock.predictions)
-            assert app.post("/setup", json={"url": url, "key": key}).status_code == 409
+            assert app.post("/setup", json={"url": url}).status_code == 409
         with TestClient(create_app()) as app:
             assert "Replay is configured" in app.get("/").text
             wait_for(lambda: app.get("/agent/status").json()["last_receipt_id"])

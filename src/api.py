@@ -1,7 +1,6 @@
 """Student inspection API and replay lifecycle entry point."""
 
 import asyncio
-import hmac
 import os
 from contextlib import AsyncExitStack, asynccontextmanager
 from urllib.parse import urlsplit
@@ -18,7 +17,6 @@ from src.replay_store import Store
 
 class ReplaySetup(BaseModel):
     url: str = Field(max_length=2048)
-    key: str = Field(max_length=256)
 
 
 def replay_url(url, allowed_origin):
@@ -37,7 +35,6 @@ SETUP_PAGE = """<!doctype html>
   <h1>NVDA replay setup</h1>
   <form method="post" action="/setup">
     <p><label>Instructor API URL <input name="url" type="url" required maxlength="2048"></label></p>
-    <p><label>Setup key <input name="key" type="password" required maxlength="256" autocomplete="off"></label></p>
     <button>Start replay</button>
     <p role="status"></p>
   </form>
@@ -139,18 +136,17 @@ def create_app(settings=None, *, drift_observer=None):
 
     @asynccontextmanager
     async def lifespan(app):
-        setup_key = os.getenv("REPLAY_SETUP_KEY", "") if settings is None else ""
         setup_origin = os.getenv("REPLAY_SETUP_ORIGIN", "").rstrip("/")
-        setup_mode = bool(setup_key and os.getenv("DATA_MODE") == "replay" and not os.getenv("MARKET_API_URL"))
+        setup_mode = settings is None and os.getenv("DATA_MODE") == "replay" and not os.getenv("MARKET_API_URL")
         app.state.setup = None
         if setup_mode:
-            if len(setup_key) < 24 or not setup_origin:
-                raise ValueError("Web setup requires a setup key of at least 24 characters and REPLAY_SETUP_ORIGIN")
+            if not setup_origin:
+                raise ValueError("Web setup requires REPLAY_SETUP_ORIGIN")
             offline = Settings.from_env(mode="offline")
             saved = offline.evidence / "replay-url"
             replay_url(setup_origin, setup_origin)
             config = replay_url(saved.read_text(encoding="utf-8").strip(), setup_origin) if saved.exists() else offline
-            app.state.setup = (setup_key, setup_origin, saved, asyncio.Lock())
+            app.state.setup = (setup_origin, saved, asyncio.Lock())
         else:
             config = settings if settings is not None else Settings.from_env()
         async with AsyncExitStack() as lifecycle:
@@ -179,9 +175,7 @@ def create_app(settings=None, *, drift_observer=None):
         setup = request.app.state.setup
         if setup is None:
             raise HTTPException(404, "Web setup is disabled.")
-        key, allowed_origin, saved, lock = setup
-        if not hmac.compare_digest(payload.key.encode(), key.encode()):
-            raise HTTPException(403, "Invalid setup key.")
+        allowed_origin, saved, lock = setup
         url = payload.url.strip()
         try:
             config = replay_url(url, allowed_origin)

@@ -58,8 +58,8 @@ Keep `MARKET_API_URL` blank and set `DATA_MODE=replay` in the private
 `.env`. Set `ROLL_NO`, `SESSION_ID`, and `MARKET_API_TOKEN` before
 starting. Set `REPLAY_SETUP_ORIGIN` to the approved instructor origin
 (for example `https://market.example.edu`, including a port if required).
-Generate a random `REPLAY_SETUP_KEY` of at least 24 characters and share
-it privately with the instructor. The setup key is separate from the market token.
+Anyone with the public link can submit a URL at the approved origin until
+replay is configured. Keep the market token in the service environment.
 
 On the VM, point a public DNS name at the server, allow inbound TCP 80 and
 443, and set `PUBLIC_APP_HOST` to that name. Start the stack with the HTTPS
@@ -70,7 +70,7 @@ docker compose -f compose.yaml -f compose.public.yaml -f compose.slack.yaml up -
 ```
 
 When the instructor opens `https://<PUBLIC_APP_HOST>/`, the setup window
-asks for the API base URL and setup key. Submit the URL without `/v1`.
+asks for the API base URL. Submit the URL without `/v1`.
 The agent starts polling automatically and remembers the URL in `/evidence`
 across restarts. The window accepts one configuration per evidence volume.
 The proxy exposes only the setup page and its form endpoint. Use SSH

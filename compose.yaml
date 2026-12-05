@@ -14,7 +14,6 @@ services:
       MODEL_MANIFEST_PATH: ${MODEL_MANIFEST_PATH:-evidence/training/changed/model_manifest.json}
       EVIDENCE_DEADLINE_UTC: ${EVIDENCE_DEADLINE_UTC:-}
       EVIDENCE_PATH: ${EVIDENCE_PATH:-/evidence}
-      REPLAY_SETUP_KEY: ${REPLAY_SETUP_KEY:-}
       REPLAY_SETUP_ORIGIN: ${REPLAY_SETUP_ORIGIN:-}
     ports:
       - "127.0.0.1:8000:8000"
