@@ -67,6 +67,33 @@ def records(path):
     return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
 
 
+def test_web_setup_starts_replay_and_persists_url(tmp_path, monkeypatch):
+    bars, _ = read_bars(DATASET)
+    mock = MockMarket(bars, TOKEN, ROLL, SESSION, interval=0.08)
+    key = "mock-setup-key-for-tests-only"
+    with serve(mock.app) as url:
+        for name, value in {
+            "DATA_MODE": "replay", "MARKET_API_URL": "", "ROLL_NO": ROLL,
+            "MARKET_API_TOKEN": TOKEN, "SESSION_ID": SESSION, "POLL_SECONDS": "0.08",
+            "EVIDENCE_PATH": str(tmp_path), "DATASET_PATH": str(DATASET),
+            "MODEL_MANIFEST_PATH": str(MANIFEST), "REPLAY_SETUP_KEY": key,
+            "REPLAY_SETUP_ORIGIN": url,
+        }.items():
+            monkeypatch.setenv(name, value)
+        with TestClient(create_app()) as app:
+            assert "Instructor API URL" in app.get("/").text
+            assert app.post("/setup", json={"url": url, "key": "wrong"}).status_code == 403
+            assert app.post("/setup", json={"url": "https://other.example", "key": key}).status_code == 400
+            assert app.post("/setup", json={"url": url, "key": key}).status_code == 204
+            wait_for(lambda: app.get("/agent/status").json()["state"] == "WAITING")
+            mock.release("web-setup", len(bars) - 4)
+            wait_for(lambda: "web-setup" in mock.predictions)
+            assert app.post("/setup", json={"url": url, "key": key}).status_code == 409
+        with TestClient(create_app()) as app:
+            assert "Replay is configured" in app.get("/").text
+            wait_for(lambda: app.get("/agent/status").json()["last_receipt_id"])
+
+
 def test_autonomous_http_replay_with_restart(tmp_path):
     bars, _ = read_bars(DATASET)
     base = len(bars) - 4

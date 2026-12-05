@@ -1,15 +1,72 @@
 """Student inspection API and replay lifecycle entry point."""
 
 import asyncio
-from contextlib import asynccontextmanager
+import hmac
+import os
+from contextlib import AsyncExitStack, asynccontextmanager
+from urllib.parse import urlsplit
 
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import JSONResponse, Response
+from fastapi.responses import HTMLResponse, JSONResponse, Response
+from pydantic import BaseModel, Field
 from prometheus_client import CollectorRegistry, Counter, Gauge, Histogram, CONTENT_TYPE_LATEST, generate_latest
 
 from src.replay_agent import ReplayAgent
 from src.replay_contract import Settings
 from src.replay_store import Store
+
+
+class ReplaySetup(BaseModel):
+    url: str = Field(max_length=2048)
+    key: str = Field(max_length=256)
+
+
+def replay_url(url, allowed_origin):
+    parsed = urlsplit(url)
+    if f"{parsed.scheme}://{parsed.netloc}" != allowed_origin or any(
+        character.isspace() or character in "\\?#" for character in url
+    ):
+        raise ValueError("Unapproved instructor origin")
+    return Settings.from_env(market_url=url)
+
+
+SETUP_PAGE = """<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NVDA replay setup</title>
+<dialog open>
+  <h1>NVDA replay setup</h1>
+  <form>
+    <p><label>Instructor API URL <input name="url" type="url" required maxlength="2048"></label></p>
+    <p><label>Setup key <input name="key" type="password" required maxlength="256" autocomplete="off"></label></p>
+    <button>Start replay</button>
+    <p role="status"></p>
+  </form>
+</dialog>
+<script>
+const form = document.querySelector('form');
+const status = document.querySelector('[role=status]');
+form.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const button = form.querySelector('button');
+  button.disabled = true;
+  try {
+    const response = await fetch('/setup', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify(Object.fromEntries(new FormData(form)))
+    });
+    if (response.ok) {
+      form.reset();
+      status.textContent = 'Replay started. The agent is polling for events.';
+      return;
+    }
+    status.textContent = (await response.json()).detail || 'Setup was rejected.';
+  } catch {
+    status.textContent = 'Could not reach the application.';
+  }
+  button.disabled = false;
+});
+</script></html>"""
 
 
 def metrics_for(store):
@@ -63,11 +120,9 @@ def metrics_for(store):
 
 def create_app(settings=None, *, drift_observer=None):
     @asynccontextmanager
-    async def lifespan(app):
-        config = settings if settings is not None else Settings.from_env()
+    async def running_agent(config):
         store = Store(config)
         agent = ReplayAgent(config, store, drift_observer=drift_observer)
-        app.state.agent = agent
         tasks = []
         try:
             await agent.prepare()
@@ -75,14 +130,76 @@ def create_app(settings=None, *, drift_observer=None):
             if config.mode == "replay":
                 tasks.extend((asyncio.create_task(agent.poll_loop()), asyncio.create_task(agent.evidence_loop()),
                               asyncio.create_task(agent.lifecycle.loop())))
-            yield
+            yield agent
         finally:
             for task in tasks:
                 task.cancel()
             await asyncio.gather(*tasks, return_exceptions=True)
             store.close()
 
+    @asynccontextmanager
+    async def lifespan(app):
+        setup_key = os.getenv("REPLAY_SETUP_KEY", "") if settings is None else ""
+        setup_origin = os.getenv("REPLAY_SETUP_ORIGIN", "").rstrip("/")
+        setup_mode = bool(setup_key and os.getenv("DATA_MODE") == "replay" and not os.getenv("MARKET_API_URL"))
+        app.state.setup = None
+        if setup_mode:
+            if len(setup_key) < 24 or not setup_origin:
+                raise ValueError("Web setup requires a setup key of at least 24 characters and REPLAY_SETUP_ORIGIN")
+            offline = Settings.from_env(mode="offline")
+            saved = offline.evidence / "replay-url"
+            replay_url(setup_origin, setup_origin)
+            config = replay_url(saved.read_text(encoding="utf-8").strip(), setup_origin) if saved.exists() else offline
+            app.state.setup = (setup_key, setup_origin, saved, asyncio.Lock())
+        else:
+            config = settings if settings is not None else Settings.from_env()
+        async with AsyncExitStack() as lifecycle:
+            active = await lifecycle.enter_async_context(AsyncExitStack())
+            app.state.lifecycle = lifecycle
+            app.state.active = active
+            app.state.agent = await active.enter_async_context(running_agent(config))
+            yield
+
     app = FastAPI(lifespan=lifespan)
+
+    @app.get("/", response_class=HTMLResponse)
+    async def setup_page(request: Request):
+        if request.app.state.setup is None:
+            return HTMLResponse('<a href="/agent/status">Agent status</a>')
+        if request.app.state.agent.settings.mode == "replay":
+            return HTMLResponse("Replay is configured.")
+        return HTMLResponse(SETUP_PAGE, headers={"Cache-Control": "no-store"})
+
+    @app.post("/setup", status_code=204)
+    async def configure_replay(payload: ReplaySetup, request: Request):
+        setup = request.app.state.setup
+        if setup is None:
+            raise HTTPException(404, "Web setup is disabled.")
+        key, allowed_origin, saved, lock = setup
+        if not hmac.compare_digest(payload.key.encode(), key.encode()):
+            raise HTTPException(403, "Invalid setup key.")
+        url = payload.url.strip()
+        try:
+            config = replay_url(url, allowed_origin)
+        except ValueError:
+            raise HTTPException(400, "Use the approved instructor API base URL and configure replay credentials first.") from None
+        async with lock:
+            if request.app.state.agent.settings.mode == "replay":
+                raise HTTPException(409, "Replay is already configured.")
+            active = request.app.state.active
+            replacement = await request.app.state.lifecycle.enter_async_context(AsyncExitStack())
+            try:
+                agent = await replacement.enter_async_context(running_agent(config))
+                temp = saved.with_suffix(".tmp")
+                temp.write_text(config.url + "\n", encoding="utf-8")
+                temp.replace(saved)
+            except BaseException:
+                await replacement.aclose()
+                raise
+            request.app.state.active = replacement
+            request.app.state.agent = agent
+            await active.aclose()
+        return Response(status_code=204)
 
     @app.get("/health")
     async def health(request: Request):

@@ -1,5 +1,13 @@
 # Stage 2 training evidence
 
+## Local deployment verification
+
+- A clean Docker build restored both DVC CSVs. Their SHA-256 values matched the data manifest.
+- The final Linux container passed 36 tests. The web setup test rejects an incorrect key and an unapproved origin, then submits a real prediction to the local mock and recovers its receipt after restart.
+- The Compose training command completed in offline mode and recorded MLflow artifacts under the evidence volume.
+- The four local services started, and replacing the API container retained SQLite and the evidence volume. All six Grafana panel queries executed against Prometheus.
+- Prometheus and Alertmanager validated their configurations. A placeholder secret verified the Slack mount. Caddy validated the HTTPS proxy configuration. External Slack delivery, certificate issuance, and instructor replay require the deployment environments.
+
 The workspace input contains 619,040 rows and occupies 29,580,549 bytes. Its columns are date, open, high, low, close, volume and Name. It spans 2013-02-08 through 2018-02-07. The raw audit found 11 blank open values, 8 blank high values and 8 blank low values, all outside the NVDA subset. All 1,259 NVDA rows passed the chronological, duplicate, finite price, OHLC bounds and nonnegative integer volume checks. There were no zero-volume NVDA rows. Synthetic tests cover zero volume. See [data manifest](data_manifest.json) for exact hashes.
 
 The initial snapshot has 944 rows through 2016-11-04. The changed snapshot has 1,259 rows through 2018-02-07. The changed snapshot adds 315 actual sessions. The latest session in each snapshot has no target.

@@ -1,0 +1,11 @@
+route:
+  receiver: slack
+  group_by: [alertname]
+  group_wait: 5s
+
+receivers:
+  - name: slack
+    slack_configs:
+      - api_url_file: /run/secrets/slack_webhook
+        title: '{{ .CommonLabels.alertname }}'
+        text: '{{ .CommonAnnotations.summary }}'

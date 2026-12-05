@@ -1,0 +1,13 @@
+{
+  "roll_no": "23I-0752",
+  "repo_url": "https://github.com/Abdul-Mateen-1/nvda-23i-0752",
+  "plan_path": "PLAN.md",
+  "compose_path": "compose.yaml",
+  "test_command": "docker compose exec -T api python -m pytest -q",
+  "train_command": "docker compose exec -T api python -m src.lab_train",
+  "evidence_path": "evidence/",
+  "prompt_log_path": "prompts.jsonl",
+  "model_manifest_path": "evidence/training/changed/model_manifest.json",
+  "ci_workflow_path": ".github/workflows/ci.yml",
+  "challenge_path": "challenge.md"
+}

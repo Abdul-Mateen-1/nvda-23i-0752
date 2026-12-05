@@ -1,0 +1,7 @@
+{$PUBLIC_APP_HOST} {
+    @setup path / /setup
+    handle @setup {
+        reverse_proxy api:8000
+    }
+    respond 404
+}

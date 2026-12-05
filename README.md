@@ -7,6 +7,85 @@ NVDA next-session direction research service under development. See [PLAN.md](PL
 - hammad.majeed@nu.edu.pk
 - abdullahbin.zahid@isb.nu.edu.pk
 
+## Local Docker Compose stack
+
+Run these commands from the repository root with Docker running.
+
+```console
+docker compose up --build -d
+docker compose ps
+docker compose exec api python -m pytest -q
+```
+
+Compose defaults to offline mode and needs no `.env` to start. The image
+recovers both CSVs from the packaged DVC cache at build time and serves with
+one API worker. The changed snapshot is available as `/data/nvda.csv`.
+
+- [API readiness](http://127.0.0.1:8000/ready)
+- [Prometheus scrape target](http://127.0.0.1:9090/targets)
+- [Grafana](http://127.0.0.1:3001) with a provisioned Prometheus data source
+- [Alertmanager](http://127.0.0.1:9093)
+
+The `evidence` volume mounted at `/evidence` preserves SQLite state, replay
+snapshots, receipts, and model artifacts across container replacement.
+`docker compose down` stops the stack and keeps the volumes. Alertmanager
+starts with a local receiver as a placeholder for Slack.
+
+### Enable Slack alerts locally
+
+Copy `.env.example` to `.env` if needed, then set `SLACK_WEBHOOK_URL` in
+that private file. The Slack Compose override passes it only to Alertmanager.
+
+```console
+docker compose -f compose.yaml -f compose.slack.yaml up -d --no-build prometheus alertmanager
+docker compose exec alertmanager amtool --alertmanager.url=http://localhost:9093 alert add NVDAWebhookTest --annotation "summary=NVDA Alertmanager webhook test"
+```
+
+Check the channel selected when installing the webhook. This test checks the
+Alertmanager-to-Slack delivery. The `NVDADataValidationFailure` rule fires
+when Prometheus observes a new validation failure during replay. Use both
+Compose files when restarting the stack with Slack enabled.
+
+### Instructor URL setup
+
+Keep `MARKET_API_URL` blank and set `DATA_MODE=replay` in the private
+`.env`. Set `ROLL_NO`, `SESSION_ID`, and `MARKET_API_TOKEN` before
+starting. Set `REPLAY_SETUP_ORIGIN` to the approved instructor origin
+(for example `https://market.example.edu`, including a port if required).
+Generate a random `REPLAY_SETUP_KEY` of at least 24 characters and share
+it privately with the instructor. The setup key is separate from the market token.
+
+On the VM, point a public DNS name at the server, allow inbound TCP 80 and
+443, and set `PUBLIC_APP_HOST` to that name. Start the stack with the HTTPS
+proxy. Add `-f compose.slack.yaml` only when a valid webhook is configured.
+
+```console
+docker compose -f compose.yaml -f compose.public.yaml -f compose.slack.yaml up --build -d
+```
+
+When the instructor opens `https://<PUBLIC_APP_HOST>/`, the setup window
+asks for the API base URL and setup key. Submit the URL without `/v1`.
+The agent starts polling automatically and remembers the URL in `/evidence`
+across restarts. The window accepts one configuration per evidence volume.
+The proxy exposes only the setup page and its form endpoint. Use SSH
+tunneling for FastAPI inspection and access to the monitoring services.
+For direct environment setup, supply `MARKET_API_URL` at startup.
+
+### Training in Compose
+
+```console
+docker compose exec -T api python -m src.lab_train
+```
+
+This trains from the configured development CSV in offline mode. In replay
+mode it uses the newest contiguous valid history already recorded for the
+configured session. It writes the experiment under `/evidence/manual-training`.
+Automatic drift-triggered training and promotion are handled by the replay
+agent. Use manual training for development or verification outside grading.
+
+GitHub Actions runs the container test suite on pushes and pull requests.
+A successful push to `main` publishes `ghcr.io/abdul-mateen-1/nvda-23i-0752:sha-<commit>`.
+
 ## Offline training foundation
 
 Use Python 3.13. From the repository root in a clean virtual environment:

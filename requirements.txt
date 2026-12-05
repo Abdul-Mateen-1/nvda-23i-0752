@@ -7,6 +7,8 @@ pytest==8.4.2
 PyYAML==6.0.3
 scikit-learn==1.8.0
 scipy==1.16.3
+# MLflow 3.8.1's SQLite store imports a pool class removed in SQLAlchemy 2.1.
+SQLAlchemy==2.0.43
 fastapi==0.165.1
 httpx==0.28.1
 uvicorn==0.55.0

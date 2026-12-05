@@ -1,0 +1,58 @@
+services:
+  api:
+    build: .
+    restart: unless-stopped
+    environment:
+      ROLL_NO: ${ROLL_NO:-}
+      DATA_MODE: ${DATA_MODE:-offline}
+      DATASET_PATH: ${DATASET_PATH:-/data/nvda.csv}
+      MARKET_API_URL: ${MARKET_API_URL:-}
+      MARKET_API_TOKEN: ${MARKET_API_TOKEN:-}
+      SESSION_ID: ${SESSION_ID:-}
+      POLL_SECONDS: ${POLL_SECONDS:-5}
+      BARS_LIMIT: ${BARS_LIMIT:-750}
+      MODEL_MANIFEST_PATH: ${MODEL_MANIFEST_PATH:-evidence/training/changed/model_manifest.json}
+      EVIDENCE_DEADLINE_UTC: ${EVIDENCE_DEADLINE_UTC:-}
+      EVIDENCE_PATH: ${EVIDENCE_PATH:-/evidence}
+      REPLAY_SETUP_KEY: ${REPLAY_SETUP_KEY:-}
+      REPLAY_SETUP_ORIGIN: ${REPLAY_SETUP_ORIGIN:-}
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - evidence:/evidence
+
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:9090:9090"
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./monitoring/alerts.yml:/etc/prometheus/alerts.yml:ro
+      - prometheus:/prometheus
+
+  grafana:
+    image: grafana/grafana:12.3.1
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${GRAFANA_PORT:-3001}:3000"
+    volumes:
+      - ./monitoring/grafana-datasource.yml:/etc/grafana/provisioning/datasources/prometheus.yml:ro
+      - ./monitoring/grafana-dashboard-provider.yml:/etc/grafana/provisioning/dashboards/nvda.yml:ro
+      - ./monitoring/grafana-dashboard.json:/var/lib/grafana/dashboards/nvda.json:ro
+      - grafana:/var/lib/grafana
+
+  alertmanager:
+    image: prom/alertmanager:v0.28.1
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:9093:9093"
+    volumes:
+      - ./monitoring/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
+      - alertmanager:/alertmanager
+
+volumes:
+  evidence:
+  prometheus:
+  grafana:
+  alertmanager:

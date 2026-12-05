@@ -90,13 +90,15 @@ class Settings:
     evidence_cutoff: float | None = None
 
     @classmethod
-    def from_env(cls):
-        mode = os.getenv("DATA_MODE", "offline")
+    def from_env(cls, *, mode=None, market_url=None):
+        mode = mode or os.getenv("DATA_MODE", "offline")
         if mode not in {"offline", "replay"}:
             raise ValueError("DATA_MODE must be offline or replay")
         roll, url, token, session = (
             os.getenv(key, "") for key in ("ROLL_NO", "MARKET_API_URL", "MARKET_API_TOKEN", "SESSION_ID")
         )
+        if market_url is not None:
+            url = market_url
         if mode == "replay":
             if not all((roll, url, token, session)):
                 raise ValueError("Replay requires ROLL_NO, MARKET_API_URL, MARKET_API_TOKEN and SESSION_ID")

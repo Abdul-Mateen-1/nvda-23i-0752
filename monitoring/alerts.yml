@@ -1,0 +1,7 @@
+groups:
+  - name: nvda
+    rules:
+      - alert: NVDADataValidationFailure
+        expr: increase(nvda_data_validation_failures_total[5m]) > 0
+        annotations:
+          summary: The NVDA replay agent rejected invalid market data.
