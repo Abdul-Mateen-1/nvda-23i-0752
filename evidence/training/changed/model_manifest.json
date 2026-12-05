@@ -1,0 +1,102 @@
+{
+  "model_path": "nvda-bbbfa59b06d18f90.joblib",
+  "model_version": "nvda-bbbfa59b06d18f90",
+  "model_sha256": "bbbfa59b06d18f90de462d460496fa974657567a850d613a47455789dd58d224",
+  "model_family": "logistic",
+  "trained_through": "2018-02-07",
+  "training_rows": 1248,
+  "dataset_path": "data/changed.csv",
+  "dataset_sha256": "7d6111d0d9ec78b6b310038e1a65dd78ac76769dde5d3c96e46cdef531e17d48",
+  "dvc_pointer": "data/changed.csv.dvc",
+  "dvc_revision_md5": "42b763422347afac23e5491c4f9b03a7",
+  "mlflow_run_id": "25100ba5408a4b409d8d9083a8cbade0",
+  "features": [
+    "return_1",
+    "momentum_5",
+    "volatility_10",
+    "price_range",
+    "relative_volume_10"
+  ],
+  "sklearn_version": "1.8.0",
+  "selection_rule": "Lowest pooled expanding-window Brier among supervised candidates",
+  "validation_metrics": {
+    "walk_forward": {
+      "baseline_up": {
+        "accuracy": 0.4949748743718593,
+        "balanced_accuracy": 0.47667080587130256,
+        "f1": 0.5931174089068826,
+        "brier": 0.25175879396984924
+      },
+      "logistic": {
+        "accuracy": 0.5188442211055276,
+        "balanced_accuracy": 0.4996879676505238,
+        "f1": 0.6158475426278837,
+        "brier": 0.25121583718701945
+      },
+      "random_forest": {
+        "accuracy": 0.5025125628140703,
+        "balanced_accuracy": 0.48757283408157415,
+        "f1": 0.5875,
+        "brier": 0.25249661660354283
+      }
+    },
+    "holdout": {
+      "baseline_up": {
+        "accuracy": 0.536,
+        "balanced_accuracy": 0.48766998503481035,
+        "f1": 0.6777777777777778,
+        "brier": 0.2507755555555556
+      },
+      "logistic": {
+        "accuracy": 0.56,
+        "balanced_accuracy": 0.49645390070921985,
+        "f1": 0.717948717948718,
+        "brier": 0.2441528732840419
+      },
+      "random_forest": {
+        "accuracy": 0.532,
+        "balanced_accuracy": 0.4934933957967337,
+        "f1": 0.656891495601173,
+        "brier": 0.25377004270058057
+      }
+    },
+    "walk_forward_folds": [
+      {
+        "train_rows": 200,
+        "train_label_cutoff": "2013-12-09",
+        "validation_start": "2013-12-10",
+        "validation_end": "2014-09-24",
+        "validation_rows": 199
+      },
+      {
+        "train_rows": 399,
+        "train_label_cutoff": "2014-09-24",
+        "validation_start": "2014-09-25",
+        "validation_end": "2015-07-10",
+        "validation_rows": 199
+      },
+      {
+        "train_rows": 598,
+        "train_label_cutoff": "2015-07-10",
+        "validation_start": "2015-07-13",
+        "validation_end": "2016-04-25",
+        "validation_rows": 199
+      },
+      {
+        "train_rows": 797,
+        "train_label_cutoff": "2016-04-25",
+        "validation_start": "2016-04-26",
+        "validation_end": "2017-02-07",
+        "validation_rows": 199
+      }
+    ],
+    "walk_forward_rows": 796,
+    "holdout_rows": 250,
+    "holdout_start": "2017-02-09",
+    "holdout_end": "2018-02-06",
+    "holdout_fit_label_cutoff": "2017-02-08"
+  },
+  "inference_as_of": "2018-02-07",
+  "probability_up": 0.5782133853038356,
+  "direction": "UP"
+}

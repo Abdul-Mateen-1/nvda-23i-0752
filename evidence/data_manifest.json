@@ -1,0 +1,48 @@
+{
+  "source_file": "all_stocks_5yr.csv",
+  "source_columns": [
+    "date",
+    "open",
+    "high",
+    "low",
+    "close",
+    "volume",
+    "Name"
+  ],
+  "source_blank_fields": {
+    "open": 11,
+    "high": 8,
+    "low": 8
+  },
+  "source_rows": 619040,
+  "source_first_date": "2013-02-08",
+  "source_last_date": "2018-02-07",
+  "source_bytes": 29580549,
+  "source_sha256": "6aea253cd19de60b568143991aaf1fa482456565c389205658d236e595e716cf",
+  "nvda_rows": 1259,
+  "nvda_first_date": "2013-02-08",
+  "nvda_last_date": "2018-02-07",
+  "excluded_rows": 617781,
+  "zero_volume_rows": 0,
+  "invalid_nvda_rows": 0,
+  "snapshots": {
+    "initial": {
+      "path": "data/initial.csv",
+      "sha256": "9a78f08dd436e2edb581805572f5a54454bc882e523e599bc28616811f1af441",
+      "rows": 944,
+      "first_date": "2013-02-08",
+      "last_date": "2016-11-04",
+      "dvc_pointer": "data/initial.csv.dvc",
+      "dvc_revision_md5": "4ad35ecbff5e8267ca47d89747456241"
+    },
+    "changed": {
+      "path": "data/changed.csv",
+      "sha256": "7d6111d0d9ec78b6b310038e1a65dd78ac76769dde5d3c96e46cdef531e17d48",
+      "rows": 1259,
+      "first_date": "2013-02-08",
+      "last_date": "2018-02-07",
+      "dvc_pointer": "data/changed.csv.dvc",
+      "dvc_revision_md5": "42b763422347afac23e5491c4f9b03a7"
+    }
+  }
+}

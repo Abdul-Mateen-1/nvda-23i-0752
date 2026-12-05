@@ -1,0 +1,5 @@
+[core]
+    no_scm = true
+    remote = packaged
+['remote "packaged"']
+    url = ../data-cache

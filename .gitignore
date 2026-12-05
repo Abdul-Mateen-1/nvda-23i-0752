@@ -23,3 +23,6 @@ secrets/
 __pycache__/
 *.py[cod]
 .pytest_cache/
+
+/.stage2-packages/
+/.stage2-pip.log

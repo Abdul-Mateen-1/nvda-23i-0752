@@ -15,3 +15,7 @@ Stage 1 ends with this plan committed locally. The [instructor specification](ht
 Bring the exercise forward when issued. Commit each verified slice and record actual debugging. Protect time for timely clean-event coverage, operational receipts and mandatory component demonstrations. Attempt Kubernetes only after mandatory checks.
 
 At the later instructor-scheduled replay, supply connection settings through the private environment. Boot the same Compose command, allow autonomous state updates, preserve receipt and lineage evidence, and drain the evidence queue through the advertised cutoff. Keep source, forecasts and criteria frozen from manual intervention.
+
+## Stage 2 plan update
+
+Compare two fixed supervised candidates with the causal baseline. Select by expanding-window Brier and report the final chronological holdout separately. Package recoverable NVDA-only DVC objects with the repository and export genuine MLflow runs and reloadable model evidence before starting runtime work.

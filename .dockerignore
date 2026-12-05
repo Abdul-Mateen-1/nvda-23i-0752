@@ -18,3 +18,5 @@ evidence/runtime
 **/*.db
 **/*.db-*
 **/*.sqlite*
+
+.stage2-packages
