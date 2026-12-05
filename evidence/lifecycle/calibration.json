@@ -1,0 +1,48 @@
+{
+  "development_only": true,
+  "snapshot": "data/changed.csv",
+  "feature_windows": [
+    {
+      "reference_raw_rows": 660,
+      "first_date": "2015-10-20",
+      "last_date": "2016-11-04",
+      "windows": 265,
+      "windows_at_or_above_0_40": 246,
+      "windows_at_or_above_1_50": 33,
+      "confirmed_episodes": 2,
+      "unsafe_windows": 0,
+      "max_psi_quantiles": {
+        "p50": 0.7459410461146904,
+        "p90": 1.7065060963471521,
+        "p95": 2.2958927922640164,
+        "p99": 2.2958927922640164
+      }
+    },
+    {
+      "reference_raw_rows": 944,
+      "first_date": "2016-12-05",
+      "last_date": "2018-02-07",
+      "windows": 296,
+      "windows_at_or_above_0_40": 291,
+      "windows_at_or_above_1_50": 75,
+      "confirmed_episodes": 5,
+      "unsafe_windows": 0,
+      "max_psi_quantiles": {
+        "p50": 1.1203814855805234,
+        "p90": 1.965595234344406,
+        "p95": 2.1016712375910758,
+        "p99": 2.293929659602587
+      }
+    }
+  ],
+  "performance_windows": {
+    "window_size": 30,
+    "windows": 285,
+    "confirmed_degradation_episodes": 0,
+    "confirmed_bias_episodes": 1,
+    "above_brier_excess_threshold": 0,
+    "above_absolute_residual_threshold": 6,
+    "brier_excess_p95": 0.011569532369262598,
+    "absolute_signed_error_p95": 0.13558072384887315
+  }
+}

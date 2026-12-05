@@ -48,6 +48,16 @@ def metrics_for(store):
     Gauge("nvda_matured_brier_score", "Mean loss on matured predictions", registry=registry).set(
         matured[1] if matured[1] is not None else float("nan")
     )
+    feature_psi = Gauge("nvda_feature_psi", "Latest PSI by monitored feature", ["feature"], registry=registry)
+    for feature, value in store.get("feature_monitor", {}).get("statistics", {}).items():
+        feature_psi.labels(feature).set(value)
+    performance = store.get("matured_monitor", {})
+    for name, description in (("brier_excess", "Matured Brier minus forecast-time baseline Brier"),
+                              ("mean_signed_error", "Matured mean predicted probability minus actual outcome")):
+        Gauge("nvda_matured_" + name, description, registry=registry).set(performance.get(name, float("nan")))
+    queue = Gauge("nvda_retrain_jobs", "Persistent retraining requests by current state", ["state"], registry=registry)
+    for state in ("PENDING", "WAITING", "RUNNING", "PROMOTED", "REJECTED", "FAILED"):
+        queue.labels(state).set(store.one("SELECT count(*) FROM retrain_jobs WHERE scope=? AND state=?", state)[0])
     return Response(generate_latest(registry), media_type=CONTENT_TYPE_LATEST)
 
 
@@ -63,7 +73,8 @@ def create_app(settings=None, *, drift_observer=None):
             await agent.prepare()
             tasks.append(asyncio.create_task(agent.export_loop()))
             if config.mode == "replay":
-                tasks.extend((asyncio.create_task(agent.poll_loop()), asyncio.create_task(agent.evidence_loop())))
+                tasks.extend((asyncio.create_task(agent.poll_loop()), asyncio.create_task(agent.evidence_loop()),
+                              asyncio.create_task(agent.lifecycle.loop())))
             yield
         finally:
             for task in tasks:

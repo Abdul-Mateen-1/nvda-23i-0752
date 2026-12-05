@@ -7,23 +7,17 @@ import time
 from email.utils import parsedate_to_datetime
 
 import httpx
-from scipy.stats import ks_2samp
 
 from src.data import read_bars, validate_bars
+from src.drift import feature_drift
 from src.features import FEATURES, feature_frame
+from src.lifecycle import Lifecycle
 from src.replay_contract import (
     TRANSIENT, data_hash, now, parse_utc, positive_interval, receipt_ok, valid_date,
 )
-from src.train import load_model, predict_up
+from src.train import predict_up
 
 HTTP_TIMEOUT = 4.0
-
-
-def load_serving(settings):
-    manifest = json.loads(settings.manifest.read_text(encoding="utf-8"))
-    if not valid_date(manifest["trained_through"]) or not manifest["model_version"]:
-        raise ValueError("Invalid model manifest")
-    return manifest, load_model(settings.manifest)
 
 
 def inspect_snapshot(bars, day):
@@ -61,41 +55,31 @@ def inspect_snapshot(bars, day):
     return dated, None
 
 
-def drift_check(frame):
-    columns = ["return_1", "volatility_10", "relative_volume_10"]
-    features = frame[columns].dropna()
-    recent = features.tail(20)
-    reference = features.iloc[:-20].tail(120)
-    fields = {"recent_window": len(recent), "reference_window": len(reference), "threshold": 0.4,
-              "minimum_recent": 20, "minimum_reference": 60, "unsafe_threshold": 0.8, "unsafe_features": 2}
-    if len(recent) < 20 or len(reference) < 60:
-        return False, "INSUFFICIENT_WINDOW", fields
-    statistics = {key: float(ks_2samp(reference[key], recent[key], method="asymp").statistic)
-                  for key in columns}
-    detected = max(statistics.values()) >= fields["threshold"]
-    unsafe = sum(statistic >= fields["unsafe_threshold"] for statistic in statistics.values()) >= fields["unsafe_features"]
-    return detected, "UNSAFE" if unsafe else "DETECTED" if detected else "CLEAR", {**fields, "statistics": statistics}
-
-
 def evaluate(history, serving, day):
     if not history or history[-1]["date"] != day:
-        return "INSUFFICIENT_DATA", None, False, "INSUFFICIENT_WINDOW", {}
+        return "INSUFFICIENT_DATA", None, None, False, {}, None
     frame = feature_frame(history)
-    drift, outcome, details = drift_check(frame)
+    eligible = serving is not None and serving[0]["trained_through"] <= day
+    detected, unsafe, details = feature_drift(frame, serving[2] if eligible else {})
     latest = frame.iloc[[-1]]
+    baseline = latest["baseline_up"].iloc[0]
+    baseline = float(baseline) if math.isfinite(baseline) else None
     if latest[list(FEATURES)].isna().any(axis=None):
-        return "INSUFFICIENT_DATA", None, drift, outcome, details
-    if serving is None or serving[0]["trained_through"] > day:
-        return "MODEL_UNAVAILABLE", None, drift, outcome, details
-    if outcome == "UNSAFE":
-        return "DRIFT_UNSAFE", None, drift, outcome, details
-    try:
-        probability = float(predict_up(serving[1], latest)[0])
-    except (ValueError, TypeError, AttributeError, IndexError):
-        probability = math.nan
-    if not math.isfinite(probability) or not 0 <= probability <= 1:
-        return "MODEL_UNAVAILABLE", None, drift, outcome, details
-    return "OK", probability, drift, outcome, details
+        reason, probability = "INSUFFICIENT_DATA", None
+    elif not eligible:
+        reason, probability = "MODEL_UNAVAILABLE", None
+    elif unsafe:
+        reason, probability = "DRIFT_UNSAFE", None
+    else:
+        try:
+            probability = float(predict_up(serving[1], latest)[0])
+        except (ValueError, TypeError, AttributeError, IndexError):
+            probability = math.nan
+        if math.isfinite(probability) and 0 <= probability <= 1:
+            reason = "OK"
+        else:
+            reason, probability = "MODEL_UNAVAILABLE", None
+    return reason, probability, detected, unsafe, details, baseline
 
 
 class ReplayAgent:
@@ -109,17 +93,14 @@ class ReplayAgent:
         self.poll = settings.poll
         self.verified = False
         self.auth_failed = False
+        self.lifecycle = Lifecycle(self)
 
     @property
     def version(self):
         return self.serving[0]["model_version"] if self.serving else None
 
     async def prepare(self):
-        try:
-            self.serving = await asyncio.to_thread(load_serving, self.settings)
-        except Exception as exc:
-            with self.store.db:
-                self.store.trace(None, "ERROR", "MODEL_UNAVAILABLE", None, {"error_type": type(exc).__name__})
+        self.serving = await self.lifecycle.restore()
         if self.settings.mode == "offline":
             try:
                 bars, _ = await asyncio.to_thread(read_bars, self.settings.dataset)
@@ -250,6 +231,7 @@ class ReplayAgent:
         invalid = invalid or ("SNAPSHOT_NOT_CANONICAL" if digest is None else None)
         with self.store.db:
             self.store.reconcile(min(dated) if dated else None, day, dated)
+            self.store.put("latest_visible_date", day)
             self.store.trace(event, "VALIDATE", "FAILED" if invalid else "OK", self.version, {
                 "snapshot_id": snapshot_id, "data_sha256": digest,
                 "bar_count": len(bars) if isinstance(bars, list) else None, "reason": invalid,
@@ -262,21 +244,37 @@ class ReplayAgent:
         if snapshot is None:
             return retry
         digest, invalid = self.apply_snapshot(snapshot, day, event)
+        self.store.settle()
+        serving = self.serving
+        version = serving[0]["model_version"] if serving else None
         if invalid:
-            reason, probability, drift, outcome, details = "INVALID_DATA", None, False, "INVALID_INPUT", {}
+            reason, probability, feature, unsafe, details, baseline = "INVALID_DATA", None, None, False, {}, None
+            degradation, bias, performance = None, None, {}
         else:
-            reason, probability, drift, outcome, details = await asyncio.to_thread(
-                evaluate, self.store.history(day), self.serving, day
+            reason, probability, feature, unsafe, details, baseline = await asyncio.to_thread(
+                evaluate, self.store.history(day), serving, day
             )
+            degradation, bias, performance = self.lifecycle.performance(version)
+        signals = {"feature": feature, "degradation": degradation, "bias": bias}
+        drift = any(signals.values())
+        outcome = ("INVALID_INPUT" if invalid else "UNSAFE" if unsafe else "DETECTED" if drift
+                   else "CLEAR" if any(value is not None for value in signals.values()) else "INSUFFICIENT_WINDOW")
         with self.store.db:
             self.store.put("drift_detected", drift)
-            trace_id = self.store.trace(event, "DRIFT_CHECK", outcome, self.version, details, send=True)
+            if not invalid:
+                self.store.put("feature_monitor", details)
+                self.store.put("matured_monitor", performance)
+            trace_id = self.store.trace(event, "DRIFT_CHECK", outcome, version, {
+                "feature": details, "matured": performance, "signals": signals,
+            }, send=True)
+            if not invalid:
+                self.lifecycle.observe(event, day, digest, trace_id, version, signals, performance)
         if self.server_now() >= deadline:
             with self.store.db:
                 self.store.trace(event, "ERROR", "PREDICTION_DEADLINE", self.version, {})
             self.store.settle()
             return None
-        manifest = self.serving[0] if self.serving and self.serving[0]["trained_through"] <= day else {}
+        manifest = serving[0] if serving and serving[0]["trained_through"] <= day else {}
         payload = {
             "schema_version": "1.0", "roll_no": self.settings.roll, "session_id": self.settings.session,
             "event_id": event, "symbol": "NVDA", "as_of": day, "target_date": target,
@@ -286,11 +284,11 @@ class ReplayAgent:
             "model_sha256": manifest.get("model_sha256"), "trained_through": manifest.get("trained_through"),
             "data_sha256": digest, "drift_detected": drift, "reason_code": reason,
         }
-        self.store.queue_prediction(payload, deadline, time.monotonic() - started)
+        self.store.queue_prediction(payload, deadline, time.monotonic() - started, baseline)
         await self.send_prediction(client, self.store.prediction(event), open_event=True)
         if drift and self.drift_observer:
             # The downstream worker owns execution. This callback only enqueues local work.
-            asyncio.get_running_loop().call_soon(self.drift_observer, event, trace_id, digest, day, details)
+            asyncio.get_running_loop().call_soon(self.drift_observer, event, trace_id, digest, day, {**details, **performance})
         self.store.settle()
         return None
 
@@ -398,9 +396,19 @@ class ReplayAgent:
             if snapshot is None:
                 cutoff = self.store.get("evidence_cutoff")
                 return (max(self.poll, delay or 0) if self.server_now() < cutoff else None)
-            self.apply_snapshot(snapshot, day, None)
+            digest, invalid = self.apply_snapshot(snapshot, day, None)
             self.store.settle()
+            degradation, bias, performance = self.lifecycle.performance(self.version)
             with self.store.db:
+                last_event = self.store.get("last_event_id")
+                if last_event and not invalid and (degradation is not None or bias is not None):
+                    self.store.put("matured_monitor", performance)
+                    signals = {"degradation": degradation, "bias": bias}
+                    trigger = self.store.trace(last_event, "DRIFT_CHECK",
+                                               "DETECTED" if any(signals.values()) else "CLEAR",
+                                               self.version, {"matured": performance, "settled_at_finish": True},
+                                               send=True)
+                    self.lifecycle.observe(last_event, day, digest, trigger, self.version, signals, performance)
                 self.store.put("finished_snapshot", True)
         if phase == "FINISHED":
             return None

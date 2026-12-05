@@ -1,1 +1,2 @@
 /data-cache/** -text
+/evidence/lifecycle/**/snapshot.csv -text

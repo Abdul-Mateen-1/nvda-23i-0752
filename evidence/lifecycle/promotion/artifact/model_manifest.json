@@ -1,0 +1,104 @@
+{
+  "model_path": "model.joblib",
+  "model_version": "nvda-ad175deb1b072838",
+  "model_sha256": "ad175deb1b0728380c106b5ff62c9885bd13ea1072bffea1e271bf8e09582e7b",
+  "features": [
+    "return_1",
+    "momentum_5",
+    "volatility_10",
+    "price_range",
+    "relative_volume_10"
+  ],
+  "model_family": "logistic",
+  "trained_through": "2016-12-13",
+  "evaluated_through": "2017-01-30",
+  "training_rows": 160,
+  "dataset_sha256": "a24f7ee790a8d723dbc26255c6ec6e33fb47fe6b4654cecd5a131978cf9e02ae",
+  "dataset_path": "70f82e88a5a14aa899d015a3c5a040e7/f9f88546222c4da7aca1605da0e0016e/snapshot.csv",
+  "dvc_pointer": "70f82e88a5a14aa899d015a3c5a040e7/f9f88546222c4da7aca1605da0e0016e/snapshot.csv.dvc",
+  "dvc_revision_md5": "070828a4a8ddcbf00e3e9a8df22ecc22",
+  "mlflow_run_id": "14e2afe843fa4eda9018543b4f3402a8",
+  "trigger_evidence_id": "58cbc0d43da645cab762e8fc3414b8a4",
+  "incumbent_version": "nvda-3fc4103d3d7fa112",
+  "validation_metrics": {
+    "candidate": {
+      "accuracy": 0.6333333333333333,
+      "balanced_accuracy": 0.5,
+      "f1": 0.7755102040816326,
+      "brier": 0.2351533202636404
+    },
+    "incumbent": {
+      "accuracy": 0.6333333333333333,
+      "balanced_accuracy": 0.5,
+      "f1": 0.7755102040816326,
+      "brier": 0.2481299744528578
+    },
+    "baseline": {
+      "accuracy": 0.5333333333333333,
+      "balanced_accuracy": 0.42105263157894735,
+      "f1": 0.6956521739130435,
+      "brier": 0.25034259259259256
+    }
+  },
+  "quality_gate": {
+    "passed": true,
+    "criteria": {
+      "minimum_brier_gain": 0.005,
+      "maximum_balanced_accuracy_drop": 0.05,
+      "maximum_baseline_brier_excess": 0.0
+    },
+    "first_prediction_date": "2016-12-14",
+    "last_label_date": "2017-01-30",
+    "rows": 30
+  },
+  "drift_reference": {
+    "return_1": {
+      "cuts": [
+        -0.010195282454474585,
+        -0.0007253906261057261,
+        0.007428350728940321,
+        0.017222410036811645
+      ],
+      "counts": [
+        32,
+        32,
+        32,
+        32,
+        32
+      ],
+      "rows": 160
+    },
+    "volatility_10": {
+      "cuts": [
+        0.012127812247838316,
+        0.014334293654138078,
+        0.019024916239569634,
+        0.02266438021856833
+      ],
+      "counts": [
+        32,
+        32,
+        32,
+        32,
+        32
+      ],
+      "rows": 160
+    },
+    "relative_volume_10": {
+      "cuts": [
+        0.5148618349877607,
+        0.6207082508116949,
+        0.6978499188568952,
+        0.7946402940224175
+      ],
+      "counts": [
+        32,
+        32,
+        32,
+        32,
+        32
+      ],
+      "rows": 160
+    }
+  }
+}

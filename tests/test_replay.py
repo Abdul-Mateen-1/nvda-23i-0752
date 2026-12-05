@@ -8,7 +8,6 @@ import time
 from contextlib import contextmanager
 from pathlib import Path
 
-import pandas as pd
 import pytest
 import uvicorn
 from fastapi.testclient import TestClient
@@ -16,7 +15,6 @@ from fastapi.testclient import TestClient
 from src.api import create_app
 from src.data import read_bars, sha256
 from src.mock_market import MockMarket
-from src.replay_agent import drift_check
 from src.replay_contract import EVIDENCE_KEYS, PREDICTION_KEYS, Settings, data_hash, parse_utc
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -55,8 +53,8 @@ def serve(app):
             assert not thread.is_alive()
 
 
-def settings(path, url, mode="replay", manifest=MANIFEST):
-    return Settings(ROLL, mode, DATASET, path, manifest, url, TOKEN, SESSION, 0.08, 120)
+def settings(path, url, mode="replay", manifest=MANIFEST, limit=120):
+    return Settings(ROLL, mode, DATASET, path, manifest, url, TOKEN, SESSION, 0.08, limit)
 
 
 def rows(path, query):
@@ -227,19 +225,196 @@ def test_canonical_hash_sorts_dates_keys_and_preserves_duplicate_order():
     assert data_hash([{"date": "2020-01-02", "close": float("nan")}]) is None
 
 
-def test_drift_has_clear_detected_and_unsafe_paths():
-    features = ["return_1", "volatility_10", "relative_volume_10"]
-    frame = pd.DataFrame({key: [0] * 80 for key in features})
-    assert drift_check(frame)[:2] == (False, "CLEAR")
-    assert drift_check(frame.iloc[:30])[:2] == (False, "INSUFFICIENT_WINDOW")
-    frame.loc[60:, "return_1"] = 1
-    assert drift_check(frame)[:2] == (True, "DETECTED")
-    frame.loc[60:, "relative_volume_10"] = 1
-    assert drift_check(frame)[:2] == (True, "UNSAFE")
-
-
 def test_replay_configuration_rejects_missing_credentials(monkeypatch):
     monkeypatch.setenv("DATA_MODE", "replay")
     monkeypatch.delenv("MARKET_API_TOKEN", raising=False)
     with pytest.raises(ValueError, match="MARKET_API_TOKEN"):
         Settings.from_env()
+
+def export_lifecycle(state, mock, scenario):
+    import shutil
+
+    output = os.getenv("LIFECYCLE_EVIDENCE_OUTPUT")
+    if not output:
+        return
+    target = Path(output) / scenario
+    target.mkdir(parents=True, exist_ok=True)
+    for name in ("agent_events.jsonl", "agent_receipts.jsonl", "predictions.jsonl"):
+        shutil.copyfile(state / name, target / name)
+    accepted = [{"payload": json.loads(raw), "receipt": receipt} for raw, receipt in mock.predictions.values()]
+    jobs = rows(state, "SELECT * FROM retrain_jobs")
+    for job in jobs:
+        if not job["attempt_path"]:
+            continue
+        attempt = Path(job["attempt_path"])
+        stored = target / "artifact"
+        stored.mkdir(exist_ok=True)
+        for name in ("model_manifest.json", "result.json", "model.joblib", "snapshot.csv.dvc", "snapshot.csv"):
+            if (attempt / name).is_file():
+                shutil.copyfile(attempt / name, stored / name)
+    (target / "observed.json").write_text(json.dumps({
+        "scenario": scenario, "accepted_predictions": accepted,
+        "jobs": [{key: job[key] for key in ("id", "event", "trigger", "signal", "as_of", "state", "checked_day")}
+                 for job in jobs],
+    }, indent=2) + "\n", encoding="utf-8")
+
+
+def test_real_drift_waits_then_promotes_while_predictions_continue(tmp_path):
+    import shutil
+    import subprocess
+    import sys
+
+    bars, _ = read_bars(DATASET)
+    state = tmp_path / "promotion"
+    mock = MockMarket(bars, TOKEN, ROLL, SESSION, interval=0.08)
+    initial = json.loads(MANIFEST.read_text(encoding="utf-8"))
+    with serve(mock.app) as url, TestClient(create_app(settings(state, url, limit=750))) as app:
+        wait_for(lambda: app.get("/agent/status").json()["state"] == "WAITING")
+        for index in (970, 971):
+            event = f"release-{index}"
+            mock.release(event, index)
+            wait_for(lambda: event in mock.predictions)
+        wait_for(lambda: rows(state, "SELECT * FROM retrain_jobs WHERE state='WAITING'"))
+        assert len(rows(state, "SELECT * FROM retrain_jobs")) == 1
+        assert 'nvda_retrain_jobs{state="WAITING"} 1.0' in app.get("/metrics").text
+    with serve(mock.app) as url, TestClient(create_app(settings(state, url, limit=750))) as app:
+        assert len(rows(state, "SELECT * FROM retrain_jobs WHERE state='WAITING'")) == 1
+        mock.release("resume", 1000)
+        wait_for(lambda: rows(state, "SELECT * FROM retrain_jobs WHERE state='RUNNING'"))
+        mock.release("during-train", 1001, window=6)
+        wait_for(lambda: "during-train" in mock.predictions, timeout=6)
+        during = json.loads(mock.predictions["during-train"][0])
+        assert during["model_version"] == initial["model_version"] and during["status"] == "PREDICTED"
+        job = wait_for(lambda: rows(state, "SELECT * FROM retrain_jobs WHERE state IN ('PROMOTED','REJECTED','FAILED')"),
+                       timeout=90)[0]
+        if job["state"] == "FAILED":
+            diagnostic = Path(job["attempt_path"]) / "worker-error.log"
+            pytest.fail(diagnostic.read_text(errors="replace") if diagnostic.exists() else str(job))
+        assert job["state"] == "PROMOTED", job["result"]
+        result = json.loads(job["result"])
+        model = result["manifest"]
+        assert result["run"]["status"] == "FINISHED"
+        assert model["quality_gate"]["passed"]
+        assert model["trained_through"] < model["quality_gate"]["first_prediction_date"]
+        assert app.get("/ready").json()["model_version"] == model["model_version"]
+        assert 'nvda_model_retrains_total{outcome="promoted"} 1.0' in app.get("/metrics").text
+        mock.release("after-promotion", 1002)
+        wait_for(lambda: "after-promotion" in mock.predictions)
+        deployed = json.loads(mock.predictions["after-promotion"][0])
+        assert deployed["model_version"] == model["model_version"]
+        assert deployed["model_sha256"] == model["model_sha256"]
+        assert deployed["status"] == "PREDICTED"
+        wait_for(lambda: any(json.loads(raw)["action"] == "PROMOTE" for raw, _ in mock.evidence.values()))
+        lifecycle = [json.loads(raw) for raw, _ in mock.evidence.values()]
+        names = {(item["action"], item["outcome"]) for item in lifecycle}
+        assert {("RETRAIN_REQUESTED", "QUEUED"), ("TRAIN", "BLOCKED_INSUFFICIENT_LABELS"),
+                ("TRAIN", "STARTED"), ("TRAIN", "SUCCEEDED"), ("QUALITY_CHECK", "PASS"),
+                ("PROMOTE", "PROMOTED")} <= names
+        triggers = [item for item in lifecycle if item["evidence_id"] == model["trigger_evidence_id"]]
+        assert len(triggers) == 1 and triggers[0]["action"] == "DRIFT_CHECK"
+        mock.finish(1003)
+        wait_for(lambda: app.get("/agent/status").json()["state"] == "FINISHED")
+    with serve(mock.app) as url, TestClient(create_app(settings(state, url, limit=750))) as app:
+        assert app.get("/ready").json()["model_version"] == model["model_version"]
+    attempt = Path(job["attempt_path"])
+    recovered = tmp_path / "restore-dvc"
+    recovered.mkdir()
+    cache_root = attempt.parents[1] / ".dvc"
+    shutil.copytree(cache_root / "cache", recovered / ".dvc/cache")
+    shutil.copyfile(cache_root / "config", recovered / ".dvc/config")
+    shutil.copyfile(attempt / "snapshot.csv.dvc", recovered / "snapshot.csv.dvc")
+    subprocess.run([sys.executable, "-m", "dvc", "checkout"], cwd=recovered,
+                   env={**os.environ, "DVC_NO_ANALYTICS": "true"}, check=True, timeout=45, capture_output=True)
+    assert sha256(recovered / "snapshot.csv") == model["dataset_sha256"]
+    export_lifecycle(state, mock, "promotion")
+
+
+@pytest.mark.parametrize("inject_failure", [False, True])
+def test_rejection_and_training_failure_retain_incumbent(tmp_path, inject_failure):
+    bars, _ = read_bars(DATASET)
+    state = tmp_path / "lifecycle"
+    mock = MockMarket(bars, TOKEN, ROLL, SESSION, interval=0.08)
+    initial = json.loads(MANIFEST.read_text(encoding="utf-8"))
+
+    def synthetic_alert(app):
+        agent = app.state.agent
+        worker = agent.lifecycle
+        if inject_failure:
+            real_execute = worker.execute
+
+            async def fail_from_unavailable_incumbent(directory):
+                path = directory / "job.json"
+                work = json.loads(path.read_text())
+                work["incumbent_manifest"] = str(directory / "unavailable-incumbent.json")
+                path.write_text(json.dumps(work), encoding="utf-8")
+                await real_execute(directory)
+            worker.execute = fail_from_unavailable_incumbent
+        day = bars[1050]["date"]
+        with agent.store.db:
+            for event in ("synthetic-1", "synthetic-2"):
+                trigger = agent.store.trace(event, "DRIFT_CHECK", "DETECTED", agent.version,
+                                            {"test_fixture": "synthetic feature alert"}, send=True)
+                worker.observe(event, day, None, trigger, agent.version, {"feature": True}, {})
+
+    with serve(mock.app) as url:
+        student = create_app(settings(state, url, limit=750))
+        with TestClient(student) as app:
+            for index, event in ((1049, "synthetic-1"), (1050, "synthetic-2")):
+                mock.release(event, index)
+                wait_for(lambda: event in mock.predictions)
+            app.portal.call(synthetic_alert, student)
+            job = wait_for(lambda: rows(state, "SELECT * FROM retrain_jobs WHERE state IN ('REJECTED','FAILED','PROMOTED')"),
+                           timeout=90)[0]
+            assert job["state"] == ("FAILED" if inject_failure else "REJECTED"), job["result"]
+            assert app.get("/ready").json()["model_version"] == initial["model_version"]
+            if not inject_failure:
+                result = json.loads(job["result"])
+                assert result["run"]["status"] == "FINISHED"
+                assert not result["manifest"]["quality_gate"]["passed"]
+            else:
+                assert (Path(job["attempt_path"]) / "worker-error.log").is_file()
+            wait_for(lambda: any(json.loads(raw)["action"] == "REJECT" for raw, _ in mock.evidence.values()))
+    export_lifecycle(state, mock, "synthetic-failure" if inject_failure else "synthetic-trigger-rejection")
+
+
+def test_fixed_reference_and_matured_signals():
+    import numpy as np
+    import pandas as pd
+
+    from src.drift import FEATURE_COLUMNS, distribution_reference, feature_drift, matured_signals
+
+    reference = distribution_reference(pd.DataFrame({key: np.tile(np.arange(20), 10) for key in FEATURE_COLUMNS}))
+    stable = pd.DataFrame({key: np.arange(20) for key in FEATURE_COLUMNS})
+    assert feature_drift(stable, reference)[:2] == (False, False)
+    shifted = stable.copy()
+    shifted["return_1"] += 100
+    assert feature_drift(shifted, reference)[:2] == (True, False)
+    shifted["relative_volume_10"] += 100
+    assert feature_drift(shifted, reference)[:2] == (True, True)
+    rows = [{"actual_up": 0, "probability_up": 0.9, "baseline_up": 0.1, "target_date": str(i)}
+            for i in range(30)]
+    assert matured_signals(rows[:29])[:2] == (None, None)
+    assert matured_signals(rows)[:2] == (True, True)
+    for row in rows:
+        row["probability_up"] = 0.1
+    assert matured_signals(rows)[:2] == (False, False)
+
+
+def test_matured_degradation_and_bias_share_a_job_without_duplicate_observations(tmp_path):
+    from src.replay_agent import ReplayAgent
+    from src.replay_store import Store
+
+    config = settings(tmp_path, "http://127.0.0.1")
+    store = Store(config)
+    worker = ReplayAgent(config, store).lifecycle
+    try:
+        with store.db:
+            for event, day in (("a", "2018-01-01"), ("b", "2018-01-01"), ("c", "2018-01-02"),
+                               ("d", "2018-01-03")):
+                trace = store.trace(event, "DRIFT_CHECK", "DETECTED", "v1", {}, send=True)
+                worker.observe(event, day, "digest", trace, "v1",
+                               {"degradation": True, "bias": True}, {"last_target": day})
+                assert len(worker.pending()) == (0 if event in {"a", "b"} else 1)
+        assert worker.pending()[0]["signal"] == "degradation,bias"
+    finally:
+        store.close()

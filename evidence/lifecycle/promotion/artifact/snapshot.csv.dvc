@@ -1,0 +1,5 @@
+outs:
+- md5: 070828a4a8ddcbf00e3e9a8df22ecc22
+  size: 33726
+  hash: md5
+  path: snapshot.csv

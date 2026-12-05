@@ -23,3 +23,7 @@ Compare two fixed supervised candidates with the causal baseline. Select by expa
 ## Stage 3 plan update
 
 Verify the five inspection endpoints and all four instructor mock routes. Recover an accepted receipt after a lost response and application restart, reconcile repaired history and settle the final release. Keep retraining and monitoring deployment for their scheduled stages.
+
+## Stage 4 plan update
+
+Calibrate fixed-reference feature PSI and matured-outcome signals on development history. Persist confirmed episodes, train in a separate process, and verify the common chronological gate, actual serving promotion, rejection and fallback. Keep deployment wiring and Slack delivery for the subsequent observability stage.

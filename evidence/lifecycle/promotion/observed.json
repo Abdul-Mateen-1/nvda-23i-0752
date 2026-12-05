@@ -1,0 +1,141 @@
+{
+  "scenario": "promotion",
+  "accepted_predictions": [
+    {
+      "payload": {
+        "as_of": "2016-12-14",
+        "data_sha256": "c906bbbf6acd82cd499ad4f91da04cc6b19962388548b256fcd9b65f2d33ae13",
+        "direction": "UP",
+        "drift_detected": true,
+        "event_id": "release-970",
+        "model_sha256": "3fc4103d3d7fa11224b2984f7c7e852577e1056d6ff9a1d880b310e334327032",
+        "model_version": "nvda-3fc4103d3d7fa112",
+        "probability_up": 0.6671995953519196,
+        "reason_code": "OK",
+        "roll_no": "00123",
+        "schema_version": "1.0",
+        "session_id": "mock-replay",
+        "status": "PREDICTED",
+        "symbol": "NVDA",
+        "target_date": "2016-12-15",
+        "trained_through": "2016-11-04"
+      },
+      "receipt": {
+        "receipt_id": "2d0f56c9cef84901b478fa91f26391c5",
+        "accepted_at": "2026-12-05T07:38:30.656247Z",
+        "status": "ACCEPTED"
+      }
+    },
+    {
+      "payload": {
+        "as_of": "2016-12-15",
+        "data_sha256": "26a586f80974405dfaef568f4cf2af93ba50cb4ae63b679244f6bd286208efbf",
+        "direction": "UP",
+        "drift_detected": true,
+        "event_id": "release-971",
+        "model_sha256": "3fc4103d3d7fa11224b2984f7c7e852577e1056d6ff9a1d880b310e334327032",
+        "model_version": "nvda-3fc4103d3d7fa112",
+        "probability_up": 0.5908343698662684,
+        "reason_code": "OK",
+        "roll_no": "00123",
+        "schema_version": "1.0",
+        "session_id": "mock-replay",
+        "status": "PREDICTED",
+        "symbol": "NVDA",
+        "target_date": "2016-12-16",
+        "trained_through": "2016-11-04"
+      },
+      "receipt": {
+        "receipt_id": "f977ac86d28344f0a761971e66716887",
+        "accepted_at": "2026-12-05T07:38:30.844706Z",
+        "status": "ACCEPTED"
+      }
+    },
+    {
+      "payload": {
+        "as_of": "2017-01-30",
+        "data_sha256": "ea30846df23d4fc37d05a601667f38bafcce70d01f369c61a2cfb42bd8cedcf2",
+        "direction": "UP",
+        "drift_detected": false,
+        "event_id": "resume",
+        "model_sha256": "3fc4103d3d7fa11224b2984f7c7e852577e1056d6ff9a1d880b310e334327032",
+        "model_version": "nvda-3fc4103d3d7fa112",
+        "probability_up": 0.528783063556333,
+        "reason_code": "OK",
+        "roll_no": "00123",
+        "schema_version": "1.0",
+        "session_id": "mock-replay",
+        "status": "PREDICTED",
+        "symbol": "NVDA",
+        "target_date": "2017-01-31",
+        "trained_through": "2016-11-04"
+      },
+      "receipt": {
+        "receipt_id": "c3ef1760c6b242e39e223451cad47e2c",
+        "accepted_at": "2026-12-05T07:38:31.562687Z",
+        "status": "ACCEPTED"
+      }
+    },
+    {
+      "payload": {
+        "as_of": "2017-01-31",
+        "data_sha256": "7e35ca85e53a51cb626f564ee7a2e32548185459730e762327c9a5488acdf242",
+        "direction": "UP",
+        "drift_detected": false,
+        "event_id": "during-train",
+        "model_sha256": "3fc4103d3d7fa11224b2984f7c7e852577e1056d6ff9a1d880b310e334327032",
+        "model_version": "nvda-3fc4103d3d7fa112",
+        "probability_up": 0.5168803085814377,
+        "reason_code": "OK",
+        "roll_no": "00123",
+        "schema_version": "1.0",
+        "session_id": "mock-replay",
+        "status": "PREDICTED",
+        "symbol": "NVDA",
+        "target_date": "2017-02-01",
+        "trained_through": "2016-11-04"
+      },
+      "receipt": {
+        "receipt_id": "c3a75dd62cc84a6b9d4c295461a17938",
+        "accepted_at": "2026-12-05T07:38:31.770832Z",
+        "status": "ACCEPTED"
+      }
+    },
+    {
+      "payload": {
+        "as_of": "2017-02-01",
+        "data_sha256": "bc6164c9a1dce7346190e520b3a07d6fe9485ca43439badb1738f9dd40c42935",
+        "direction": "UP",
+        "drift_detected": false,
+        "event_id": "after-promotion",
+        "model_sha256": "ad175deb1b0728380c106b5ff62c9885bd13ea1072bffea1e271bf8e09582e7b",
+        "model_version": "nvda-ad175deb1b072838",
+        "probability_up": 0.5332600037143482,
+        "reason_code": "OK",
+        "roll_no": "00123",
+        "schema_version": "1.0",
+        "session_id": "mock-replay",
+        "status": "PREDICTED",
+        "symbol": "NVDA",
+        "target_date": "2017-02-02",
+        "trained_through": "2016-12-13"
+      },
+      "receipt": {
+        "receipt_id": "7ae131d461104232b7d4a7a35f4215a3",
+        "accepted_at": "2026-12-05T07:38:42.910719Z",
+        "status": "ACCEPTED"
+      }
+    }
+  ],
+  "jobs": [
+    {
+      "id": "70f82e88a5a14aa899d015a3c5a040e7",
+      "event": "release-971",
+      "trigger": "58cbc0d43da645cab762e8fc3414b8a4",
+      "signal": "feature",
+      "as_of": "2016-12-15",
+      "state": "PROMOTED",
+      "checked_day": "2017-01-30"
+    }
+  ]
+}

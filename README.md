@@ -51,3 +51,17 @@ python -m uvicorn src.mock_market:standalone --factory --host 127.0.0.1 --port 8
 ```
 
 Then set DATA_MODE to replay, MARKET_API_URL to http://127.0.0.1:8001 and MODEL_MANIFEST_PATH to evidence/training/initial/model_manifest.json in the student terminal. Start the student service with the same command above. The mock releases historical slices every 25 seconds and introduces a malformed bar that it repairs on the next release. The historical cutoff of the initial artifact precedes all simulated event dates.
+
+## Drift and autonomous retraining
+
+Replay monitors fixed-reference PSI on returns, volatility and relative volume. Matured forecasts are monitored against their forecast-time causal baseline. Thresholds and window choices are documented in DECISIONS.md. The agent queues confirmed episodes in SQLite and trains in a separate CPU-bounded process. Delayed jobs resume as soon as a later snapshot provides sufficient leakage-safe labels. The active manifest and fallback survive process restart.
+
+Retraining writes immutable snapshots, DVC pointers, model artifacts and run exports beneath `EVIDENCE_PATH/lifecycle/<scope>`. The same directory holds the DVC cache and the MLflow tracking database at `mlflow/runs.sqlite`. To restore a snapshot, use `python -m dvc checkout <job>/<attempt>/snapshot.csv.dvc` from that scope directory with its cache intact. To inspect the real runs locally, start `mlflow ui --backend-store-uri sqlite:///mlflow/runs.sqlite` from the scope directory. Prediction serving does not depend on the MLflow UI.
+
+The metrics endpoint exposes PSI by feature, matured Brier excess and signed error, and persistent job counts by state alongside the required counters. To reproduce the lifecycle scenarios after `python -m dvc pull`:
+
+```console
+python -m pytest -q tests/test_replay.py -k "real_drift or rejection or matured or fixed_reference"
+```
+
+Recorded results are in [evidence/lifecycle](evidence/lifecycle/README.md).

@@ -36,6 +36,8 @@ class Store:
             CREATE TABLE IF NOT EXISTS attempts(
                 id INTEGER PRIMARY KEY, scope TEXT NOT NULL, kind TEXT NOT NULL, key TEXT NOT NULL,
                 timestamp TEXT NOT NULL, status INTEGER, receipt TEXT, error TEXT, done INTEGER NOT NULL DEFAULT 0);
+            CREATE TABLE IF NOT EXISTS forecasts_baseline(
+                scope TEXT NOT NULL, event TEXT NOT NULL, baseline_up REAL NOT NULL, PRIMARY KEY(scope,event));
             CREATE TABLE IF NOT EXISTS outcomes(
                 scope TEXT NOT NULL, event TEXT NOT NULL, target_date TEXT NOT NULL,
                 actual_up INTEGER NOT NULL, probability_up REAL NOT NULL, brier REAL NOT NULL,
@@ -116,7 +118,7 @@ class Store:
     def prediction(self, event):
         return self.one("SELECT * FROM predictions WHERE scope=? AND event=?", event)
 
-    def queue_prediction(self, payload, deadline, elapsed):
+    def queue_prediction(self, payload, deadline, elapsed, baseline=None):
         with self.db:
             self.db.execute(
                 "INSERT INTO predictions(scope,event,payload,deadline) VALUES(?,?,?,?)",
@@ -125,6 +127,9 @@ class Store:
             self.db.execute(
                 "INSERT INTO latencies VALUES(?,?,?)", (self.scope, payload["event_id"], elapsed)
             )
+            if baseline is not None:
+                self.db.execute("INSERT INTO forecasts_baseline VALUES(?,?,?)",
+                                (self.scope, payload["event_id"], baseline))
             predicted = payload["status"] == "PREDICTED"
             self.trace(payload["event_id"], "PREDICT" if predicted else "ABSTAIN",
                        payload["reason_code"], payload["model_version"],

@@ -1,0 +1,66 @@
+{
+  "scenario": "synthetic-failure",
+  "accepted_predictions": [
+    {
+      "payload": {
+        "as_of": "2017-04-10",
+        "data_sha256": "3d0588144dff5853ece7ebda2f95f16af28fb1c99192f1ad3edd3c4f9368bdf7",
+        "direction": "UP",
+        "drift_detected": false,
+        "event_id": "synthetic-1",
+        "model_sha256": "3fc4103d3d7fa11224b2984f7c7e852577e1056d6ff9a1d880b310e334327032",
+        "model_version": "nvda-3fc4103d3d7fa112",
+        "probability_up": 0.5331928027288141,
+        "reason_code": "OK",
+        "roll_no": "00123",
+        "schema_version": "1.0",
+        "session_id": "mock-replay",
+        "status": "PREDICTED",
+        "symbol": "NVDA",
+        "target_date": "2017-04-11",
+        "trained_through": "2016-11-04"
+      },
+      "receipt": {
+        "receipt_id": "f9335157324445e682bb14c42eeff244",
+        "accepted_at": "2026-12-05T07:39:02.064154Z",
+        "status": "ACCEPTED"
+      }
+    },
+    {
+      "payload": {
+        "as_of": "2017-04-11",
+        "data_sha256": "982f00a5e11367c8e7abaf3f089682fe9346e609902b26401b240e2d439c20c4",
+        "direction": "UP",
+        "drift_detected": false,
+        "event_id": "synthetic-2",
+        "model_sha256": "3fc4103d3d7fa11224b2984f7c7e852577e1056d6ff9a1d880b310e334327032",
+        "model_version": "nvda-3fc4103d3d7fa112",
+        "probability_up": 0.5605617239961533,
+        "reason_code": "OK",
+        "roll_no": "00123",
+        "schema_version": "1.0",
+        "session_id": "mock-replay",
+        "status": "PREDICTED",
+        "symbol": "NVDA",
+        "target_date": "2017-04-12",
+        "trained_through": "2016-11-04"
+      },
+      "receipt": {
+        "receipt_id": "b89202cf2077484180c7a7640c0d8b2c",
+        "accepted_at": "2026-12-05T07:39:02.299533Z",
+        "status": "ACCEPTED"
+      }
+    }
+  ],
+  "jobs": [
+    {
+      "id": "70f7241d197c4077ba6d1e8a196598d3",
+      "event": "synthetic-2",
+      "trigger": "3af778fec6604f349abeb0e7e043ca41",
+      "signal": "feature",
+      "as_of": "2017-04-11",
+      "state": "FAILED",
+      "checked_day": "2017-04-11"
+    }
+  ]
+}
