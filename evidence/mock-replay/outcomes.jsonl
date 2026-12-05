@@ -1,0 +1,2 @@
+{"actual_up":0,"brier":0.26347468249702993,"event_id":"normal","probability_up":0.5132978496906352,"scope":"[\"replay\",\"mock-replay\",\"00123\"]","target_date":"2018-02-05"}
+{"actual_up":1,"brier":0.06385524512646157,"event_id":"lost","probability_up":0.7473040460821314,"scope":"[\"replay\",\"mock-replay\",\"00123\"]","target_date":"2018-02-07"}

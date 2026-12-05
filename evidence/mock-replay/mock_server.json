@@ -1,0 +1,502 @@
+{
+  "source": "local instructor-contract mock; synthetic faults applied to historical NVDA bars",
+  "attempts": [
+    {
+      "kind": "prediction",
+      "payload": {
+        "as_of": "2018-02-02",
+        "data_sha256": "facbd7bb3b393d02d30e3fb339221bd7f7d12868d90394754519109b45502ac9",
+        "direction": "UP",
+        "drift_detected": false,
+        "event_id": "normal",
+        "model_sha256": "3fc4103d3d7fa11224b2984f7c7e852577e1056d6ff9a1d880b310e334327032",
+        "model_version": "nvda-3fc4103d3d7fa112",
+        "probability_up": 0.5132978496906352,
+        "reason_code": "OK",
+        "roll_no": "00123",
+        "schema_version": "1.0",
+        "session_id": "mock-replay",
+        "status": "PREDICTED",
+        "symbol": "NVDA",
+        "target_date": "2018-02-05",
+        "trained_through": "2016-11-04"
+      },
+      "http_status": 503
+    },
+    {
+      "kind": "evidence",
+      "payload": {
+        "action": "DRIFT_CHECK",
+        "details": {
+          "minimum_recent": 20,
+          "minimum_reference": 60,
+          "recent_window": 20,
+          "reference_window": 90,
+          "statistics": {
+            "relative_volume_10": 0.30000000000000004,
+            "return_1": 0.15555555555555556,
+            "volatility_10": 0.24444444444444446
+          },
+          "threshold": 0.4,
+          "unsafe_features": 2,
+          "unsafe_threshold": 0.8
+        },
+        "event_id": "normal",
+        "evidence_id": "072027899c044840a394cd0f3c4db81a",
+        "model_version": "nvda-3fc4103d3d7fa112",
+        "outcome": "CLEAR",
+        "roll_no": "00123",
+        "schema_version": "1.0",
+        "session_id": "mock-replay",
+        "timestamp_utc": "2026-12-05T07:19:39.034084Z"
+      },
+      "http_status": 503
+    },
+    {
+      "kind": "prediction",
+      "payload": {
+        "as_of": "2018-02-02",
+        "data_sha256": "facbd7bb3b393d02d30e3fb339221bd7f7d12868d90394754519109b45502ac9",
+        "direction": "UP",
+        "drift_detected": false,
+        "event_id": "normal",
+        "model_sha256": "3fc4103d3d7fa11224b2984f7c7e852577e1056d6ff9a1d880b310e334327032",
+        "model_version": "nvda-3fc4103d3d7fa112",
+        "probability_up": 0.5132978496906352,
+        "reason_code": "OK",
+        "roll_no": "00123",
+        "schema_version": "1.0",
+        "session_id": "mock-replay",
+        "status": "PREDICTED",
+        "symbol": "NVDA",
+        "target_date": "2018-02-05",
+        "trained_through": "2016-11-04"
+      },
+      "http_status": 429
+    },
+    {
+      "kind": "evidence",
+      "payload": {
+        "action": "DRIFT_CHECK",
+        "details": {
+          "minimum_recent": 20,
+          "minimum_reference": 60,
+          "recent_window": 20,
+          "reference_window": 90,
+          "statistics": {
+            "relative_volume_10": 0.30000000000000004,
+            "return_1": 0.15555555555555556,
+            "volatility_10": 0.24444444444444446
+          },
+          "threshold": 0.4,
+          "unsafe_features": 2,
+          "unsafe_threshold": 0.8
+        },
+        "event_id": "normal",
+        "evidence_id": "072027899c044840a394cd0f3c4db81a",
+        "model_version": "nvda-3fc4103d3d7fa112",
+        "outcome": "CLEAR",
+        "roll_no": "00123",
+        "schema_version": "1.0",
+        "session_id": "mock-replay",
+        "timestamp_utc": "2026-12-05T07:19:39.034084Z"
+      },
+      "http_status": 201
+    },
+    {
+      "kind": "prediction",
+      "payload": {
+        "as_of": "2018-02-02",
+        "data_sha256": "facbd7bb3b393d02d30e3fb339221bd7f7d12868d90394754519109b45502ac9",
+        "direction": "UP",
+        "drift_detected": false,
+        "event_id": "normal",
+        "model_sha256": "3fc4103d3d7fa11224b2984f7c7e852577e1056d6ff9a1d880b310e334327032",
+        "model_version": "nvda-3fc4103d3d7fa112",
+        "probability_up": 0.5132978496906352,
+        "reason_code": "OK",
+        "roll_no": "00123",
+        "schema_version": "1.0",
+        "session_id": "mock-replay",
+        "status": "PREDICTED",
+        "symbol": "NVDA",
+        "target_date": "2018-02-05",
+        "trained_through": "2016-11-04"
+      },
+      "http_status": 201
+    },
+    {
+      "kind": "prediction",
+      "payload": {
+        "as_of": "2018-02-05",
+        "data_sha256": "db40b560c6f5f8d46bd0d3aafe57eba047274006143c996267630f025eeccfaa",
+        "direction": null,
+        "drift_detected": false,
+        "event_id": "invalid",
+        "model_sha256": "3fc4103d3d7fa11224b2984f7c7e852577e1056d6ff9a1d880b310e334327032",
+        "model_version": "nvda-3fc4103d3d7fa112",
+        "probability_up": null,
+        "reason_code": "INVALID_DATA",
+        "roll_no": "00123",
+        "schema_version": "1.0",
+        "session_id": "mock-replay",
+        "status": "ABSTAINED",
+        "symbol": "NVDA",
+        "target_date": "2018-02-06",
+        "trained_through": "2016-11-04"
+      },
+      "http_status": 201
+    },
+    {
+      "kind": "evidence",
+      "payload": {
+        "action": "VALIDATE",
+        "details": {
+          "bar_count": 120,
+          "data_sha256": "db40b560c6f5f8d46bd0d3aafe57eba047274006143c996267630f025eeccfaa",
+          "reason": "ValueError: NVDA bar 120: OHLC prices must be finite positive numbers",
+          "snapshot_id": 2
+        },
+        "event_id": "invalid",
+        "evidence_id": "0ef794722ede4a16a3c4d68d1b29abe8",
+        "model_version": "nvda-3fc4103d3d7fa112",
+        "outcome": "FAILED",
+        "roll_no": "00123",
+        "schema_version": "1.0",
+        "session_id": "mock-replay",
+        "timestamp_utc": "2026-12-05T07:19:41.536205Z"
+      },
+      "http_status": 201
+    },
+    {
+      "kind": "evidence",
+      "payload": {
+        "action": "DRIFT_CHECK",
+        "details": {},
+        "event_id": "invalid",
+        "evidence_id": "b57a9093fc5c4968916262f87fe45a64",
+        "model_version": "nvda-3fc4103d3d7fa112",
+        "outcome": "INVALID_INPUT",
+        "roll_no": "00123",
+        "schema_version": "1.0",
+        "session_id": "mock-replay",
+        "timestamp_utc": "2026-12-05T07:19:41.539578Z"
+      },
+      "http_status": 201
+    },
+    {
+      "kind": "prediction",
+      "payload": {
+        "as_of": "2018-02-06",
+        "data_sha256": "c18d4f046783f70e1ba73e725c1a183ca5bb75b39179ac9ef931b01d002bbce9",
+        "direction": "UP",
+        "drift_detected": false,
+        "event_id": "lost",
+        "model_sha256": "3fc4103d3d7fa11224b2984f7c7e852577e1056d6ff9a1d880b310e334327032",
+        "model_version": "nvda-3fc4103d3d7fa112",
+        "probability_up": 0.7473040460821314,
+        "reason_code": "OK",
+        "roll_no": "00123",
+        "schema_version": "1.0",
+        "session_id": "mock-replay",
+        "status": "PREDICTED",
+        "symbol": "NVDA",
+        "target_date": "2018-02-07",
+        "trained_through": "2016-11-04"
+      },
+      "http_status": null,
+      "fault": "lost_response"
+    },
+    {
+      "kind": "evidence",
+      "payload": {
+        "action": "DRIFT_CHECK",
+        "details": {
+          "minimum_recent": 20,
+          "minimum_reference": 60,
+          "recent_window": 20,
+          "reference_window": 92,
+          "statistics": {
+            "relative_volume_10": 0.29130434782608694,
+            "return_1": 0.15000000000000002,
+            "volatility_10": 0.17391304347826086
+          },
+          "threshold": 0.4,
+          "unsafe_features": 2,
+          "unsafe_threshold": 0.8
+        },
+        "event_id": "lost",
+        "evidence_id": "64d7a372e5bd423ea4cfd1d3c130c1d4",
+        "model_version": "nvda-3fc4103d3d7fa112",
+        "outcome": "CLEAR",
+        "roll_no": "00123",
+        "schema_version": "1.0",
+        "session_id": "mock-replay",
+        "timestamp_utc": "2026-12-05T07:19:41.670855Z"
+      },
+      "http_status": 201
+    },
+    {
+      "kind": "prediction",
+      "payload": {
+        "as_of": "2018-02-06",
+        "data_sha256": "c18d4f046783f70e1ba73e725c1a183ca5bb75b39179ac9ef931b01d002bbce9",
+        "direction": "UP",
+        "drift_detected": false,
+        "event_id": "lost",
+        "model_sha256": "3fc4103d3d7fa11224b2984f7c7e852577e1056d6ff9a1d880b310e334327032",
+        "model_version": "nvda-3fc4103d3d7fa112",
+        "probability_up": 0.7473040460821314,
+        "reason_code": "OK",
+        "roll_no": "00123",
+        "schema_version": "1.0",
+        "session_id": "mock-replay",
+        "status": "PREDICTED",
+        "symbol": "NVDA",
+        "target_date": "2018-02-07",
+        "trained_through": "2016-11-04"
+      },
+      "http_status": 200
+    }
+  ],
+  "accepted_predictions": [
+    {
+      "payload": {
+        "as_of": "2018-02-02",
+        "data_sha256": "facbd7bb3b393d02d30e3fb339221bd7f7d12868d90394754519109b45502ac9",
+        "direction": "UP",
+        "drift_detected": false,
+        "event_id": "normal",
+        "model_sha256": "3fc4103d3d7fa11224b2984f7c7e852577e1056d6ff9a1d880b310e334327032",
+        "model_version": "nvda-3fc4103d3d7fa112",
+        "probability_up": 0.5132978496906352,
+        "reason_code": "OK",
+        "roll_no": "00123",
+        "schema_version": "1.0",
+        "session_id": "mock-replay",
+        "status": "PREDICTED",
+        "symbol": "NVDA",
+        "target_date": "2018-02-05",
+        "trained_through": "2016-11-04"
+      },
+      "receipt": {
+        "receipt_id": "e51fd8a7b0ac4ff6a34100a1cfa5d4d7",
+        "accepted_at": "2026-12-05T07:19:41.159374Z",
+        "status": "ACCEPTED"
+      }
+    },
+    {
+      "payload": {
+        "as_of": "2018-02-05",
+        "data_sha256": "db40b560c6f5f8d46bd0d3aafe57eba047274006143c996267630f025eeccfaa",
+        "direction": null,
+        "drift_detected": false,
+        "event_id": "invalid",
+        "model_sha256": "3fc4103d3d7fa11224b2984f7c7e852577e1056d6ff9a1d880b310e334327032",
+        "model_version": "nvda-3fc4103d3d7fa112",
+        "probability_up": null,
+        "reason_code": "INVALID_DATA",
+        "roll_no": "00123",
+        "schema_version": "1.0",
+        "session_id": "mock-replay",
+        "status": "ABSTAINED",
+        "symbol": "NVDA",
+        "target_date": "2018-02-06",
+        "trained_through": "2016-11-04"
+      },
+      "receipt": {
+        "receipt_id": "43ee8dc28f3f491a8c36f4482a101a1b",
+        "accepted_at": "2026-12-05T07:19:41.550198Z",
+        "status": "ACCEPTED"
+      }
+    },
+    {
+      "payload": {
+        "as_of": "2018-02-06",
+        "data_sha256": "c18d4f046783f70e1ba73e725c1a183ca5bb75b39179ac9ef931b01d002bbce9",
+        "direction": "UP",
+        "drift_detected": false,
+        "event_id": "lost",
+        "model_sha256": "3fc4103d3d7fa11224b2984f7c7e852577e1056d6ff9a1d880b310e334327032",
+        "model_version": "nvda-3fc4103d3d7fa112",
+        "probability_up": 0.7473040460821314,
+        "reason_code": "OK",
+        "roll_no": "00123",
+        "schema_version": "1.0",
+        "session_id": "mock-replay",
+        "status": "PREDICTED",
+        "symbol": "NVDA",
+        "target_date": "2018-02-07",
+        "trained_through": "2016-11-04"
+      },
+      "receipt": {
+        "receipt_id": "d5eb7658783245e697dd62e2002f8e0c",
+        "accepted_at": "2026-12-05T07:19:41.680490Z",
+        "status": "ACCEPTED"
+      }
+    }
+  ],
+  "accepted_evidence": [
+    {
+      "payload": {
+        "action": "DRIFT_CHECK",
+        "details": {
+          "minimum_recent": 20,
+          "minimum_reference": 60,
+          "recent_window": 20,
+          "reference_window": 90,
+          "statistics": {
+            "relative_volume_10": 0.30000000000000004,
+            "return_1": 0.15555555555555556,
+            "volatility_10": 0.24444444444444446
+          },
+          "threshold": 0.4,
+          "unsafe_features": 2,
+          "unsafe_threshold": 0.8
+        },
+        "event_id": "normal",
+        "evidence_id": "072027899c044840a394cd0f3c4db81a",
+        "model_version": "nvda-3fc4103d3d7fa112",
+        "outcome": "CLEAR",
+        "roll_no": "00123",
+        "schema_version": "1.0",
+        "session_id": "mock-replay",
+        "timestamp_utc": "2026-12-05T07:19:39.034084Z"
+      },
+      "receipt": {
+        "receipt_id": "8998542d131540bf991af9f37fbf0305",
+        "accepted_at": "2026-12-05T07:19:40.201209Z",
+        "status": "ACCEPTED"
+      }
+    },
+    {
+      "payload": {
+        "action": "VALIDATE",
+        "details": {
+          "bar_count": 120,
+          "data_sha256": "db40b560c6f5f8d46bd0d3aafe57eba047274006143c996267630f025eeccfaa",
+          "reason": "ValueError: NVDA bar 120: OHLC prices must be finite positive numbers",
+          "snapshot_id": 2
+        },
+        "event_id": "invalid",
+        "evidence_id": "0ef794722ede4a16a3c4d68d1b29abe8",
+        "model_version": "nvda-3fc4103d3d7fa112",
+        "outcome": "FAILED",
+        "roll_no": "00123",
+        "schema_version": "1.0",
+        "session_id": "mock-replay",
+        "timestamp_utc": "2026-12-05T07:19:41.536205Z"
+      },
+      "receipt": {
+        "receipt_id": "3900bfc9f73544a9a6242a18ed27c794",
+        "accepted_at": "2026-12-05T07:19:41.591596Z",
+        "status": "ACCEPTED"
+      }
+    },
+    {
+      "payload": {
+        "action": "DRIFT_CHECK",
+        "details": {},
+        "event_id": "invalid",
+        "evidence_id": "b57a9093fc5c4968916262f87fe45a64",
+        "model_version": "nvda-3fc4103d3d7fa112",
+        "outcome": "INVALID_INPUT",
+        "roll_no": "00123",
+        "schema_version": "1.0",
+        "session_id": "mock-replay",
+        "timestamp_utc": "2026-12-05T07:19:41.539578Z"
+      },
+      "receipt": {
+        "receipt_id": "0b68d6240a3a4da5ab55305f14d1dab4",
+        "accepted_at": "2026-12-05T07:19:41.601134Z",
+        "status": "ACCEPTED"
+      }
+    },
+    {
+      "payload": {
+        "action": "DRIFT_CHECK",
+        "details": {
+          "minimum_recent": 20,
+          "minimum_reference": 60,
+          "recent_window": 20,
+          "reference_window": 92,
+          "statistics": {
+            "relative_volume_10": 0.29130434782608694,
+            "return_1": 0.15000000000000002,
+            "volatility_10": 0.17391304347826086
+          },
+          "threshold": 0.4,
+          "unsafe_features": 2,
+          "unsafe_threshold": 0.8
+        },
+        "event_id": "lost",
+        "evidence_id": "64d7a372e5bd423ea4cfd1d3c130c1d4",
+        "model_version": "nvda-3fc4103d3d7fa112",
+        "outcome": "CLEAR",
+        "roll_no": "00123",
+        "schema_version": "1.0",
+        "session_id": "mock-replay",
+        "timestamp_utc": "2026-12-05T07:19:41.670855Z"
+      },
+      "receipt": {
+        "receipt_id": "12906282e03c4302929d101a9597e0bf",
+        "accepted_at": "2026-12-05T07:19:41.716154Z",
+        "status": "ACCEPTED"
+      }
+    }
+  ],
+  "archived_snapshots": [
+    {
+      "event_id": "normal",
+      "raw_sha256": "ad1d12d3a6e1cdbddf9e1db7cb289b2ef52581cec8dd82db75943a2a1adf9695",
+      "as_of": "2018-02-02",
+      "last_bar": {
+        "date": "2018-02-02",
+        "open": 237.0,
+        "high": 237.97,
+        "low": 231.17,
+        "close": 233.52,
+        "volume": 17961555
+      }
+    },
+    {
+      "event_id": "invalid",
+      "raw_sha256": "91be9501c0a8ca973c5d009093b61d308a13f0485ea01bc8eb301d5cc0ae2c7d",
+      "as_of": "2018-02-05",
+      "last_bar": {
+        "date": "2018-02-05",
+        "open": 227.0,
+        "high": 233.23,
+        "low": 205.0,
+        "close": null,
+        "volume": 29130140
+      }
+    },
+    {
+      "event_id": "lost",
+      "raw_sha256": "4eff6f0ddb0f350619c417760e393674778a6bbe9a1d9b70317006091d527ed9",
+      "as_of": "2018-02-06",
+      "last_bar": {
+        "date": "2018-02-06",
+        "open": 204.4,
+        "high": 225.7,
+        "low": 204.0,
+        "close": 225.58,
+        "volume": 27870031
+      }
+    },
+    {
+      "event_id": null,
+      "raw_sha256": "824e308d5109301710480cffe2589e7e6ce18933ebfd4e7be12f63d1f86e8e65",
+      "as_of": "2018-02-07",
+      "last_bar": {
+        "date": "2018-02-07",
+        "open": 229.58,
+        "high": 234.97,
+        "low": 226.7,
+        "close": 228.8,
+        "volume": 20073316
+      }
+    }
+  ]
+}

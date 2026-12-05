@@ -19,3 +19,7 @@ At the later instructor-scheduled replay, supply connection settings through the
 ## Stage 2 plan update
 
 Compare two fixed supervised candidates with the causal baseline. Select by expanding-window Brier and report the final chronological holdout separately. Package recoverable NVDA-only DVC objects with the repository and export genuine MLflow runs and reloadable model evidence before starting runtime work.
+
+## Stage 3 plan update
+
+Verify the five inspection endpoints and all four instructor mock routes. Recover an accepted receipt after a lost response and application restart, reconcile repaired history and settle the final release. Keep retraining and monitoring deployment for their scheduled stages.
