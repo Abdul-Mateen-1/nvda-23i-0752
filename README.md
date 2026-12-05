@@ -28,10 +28,10 @@ without instructor credentials. For an end-to-end test, see
 design decisions, and grading evidence are documented in
 [PLAN.md](PLAN.md), [DECISIONS.md](DECISIONS.md), and [RUBRIC.md](RUBRIC.md).
 
-## Instructor contacts
+## Contributors
 
-- hammad.majeed@nu.edu.pk
-- abdullahbin.zahid@isb.nu.edu.pk
+- Hammad Majeed, course instructor · [hammad.majeed@nu.edu.pk](mailto:hammad.majeed@nu.edu.pk)
+- Abdullah Bin Zahid, course instructor · [abdullahbin.zahid@isb.nu.edu.pk](mailto:abdullahbin.zahid@isb.nu.edu.pk)
 
 ## Render preview
 
