@@ -1,6 +1,32 @@
 # NVDA Market Intelligence
 
-NVDA next-session direction research service under development. See [PLAN.md](PLAN.md), [DECISIONS.md](DECISIONS.md) and [RUBRIC.md](RUBRIC.md).
+**[Open Instructor Replay Setup](https://nvda-23i-0752.onrender.com/)** · [Check service readiness](https://nvda-23i-0752.onrender.com/ready)
+
+Once the service owner configures replay access, the instructor enters the
+market API base URL in the form and selects **Start replay**. The agent then
+polls the instructor's API, makes predictions as sessions open, and submits
+them automatically. The form accepts the URL alone. While the Render service
+is in offline mode, **Start replay** is disabled.
+
+## What the project does
+
+NVDA Market Intelligence is an MLOps open-lab project that estimates the
+direction of NVDA's closing price in the next trading session. It combines
+reproducible model training, a FastAPI service, and a replay agent that can
+adapt to changes in the incoming market data.
+
+| Stage | What happens |
+| --- | --- |
+| Data and training | DVC tracks the initial and changed NVDA snapshots. Training compares candidate models on chronological splits and records metrics and artifacts in MLflow. |
+| Replay and prediction | The agent validates incoming market bars, builds features using data available at the time, and submits eligible predictions. SQLite stores pending submissions, receipts, and outcomes. |
+| Drift and model updates | The agent monitors changes in market features and outcomes. Confirmed drift can trigger retraining, and a candidate replaces the serving model only if it passes the quality gate. |
+| Monitoring and delivery | Prometheus scrapes service metrics, Grafana shows replay activity, and Alertmanager can send Slack alerts. GitHub Actions builds and tests the container and publishes a commit-tagged image. |
+
+Use the [local Compose stack](#local-docker-compose-stack) to run the service
+without instructor credentials. For an end-to-end test, see
+[local replay](#student-rest-api-and-local-replay). The project plan,
+design decisions, and grading evidence are documented in
+[PLAN.md](PLAN.md), [DECISIONS.md](DECISIONS.md), and [RUBRIC.md](RUBRIC.md).
 
 ## Instructor contacts
 
@@ -12,6 +38,8 @@ NVDA next-session direction research service under development. See [PLAN.md](PL
 [Deploy the free Docker web service on Render](https://render.com/deploy?repo=https://github.com/Abdul-Mateen-1/nvda-23i-0752).
 The blueprint starts the API in offline mode. Use the Compose deployment
 with persistent storage for unattended replay and monitoring.
+Render Free can sleep without inbound traffic and clears local state on
+restart. The public preview is useful for checking the replay form and API.
 
 ## Local Docker Compose stack
 
